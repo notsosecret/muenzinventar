@@ -238,17 +238,16 @@ function jobTile(j){const p=el('span',{className:'pit wait'});j.prev||=j.blobs?.
  d.append(row);return d}
 
 /* Wertsuche von selbst, solange die Seite offen ist: erst Münzen ohne Wert, dann ältere Werte aus der einfachen Suche.
-   autoAt am Eintrag begrenzt auf 10 Versuche in 20 Stunden, auch über mehrere Geräte und offene Fenster hinweg */
+   Ohne Tageslimit, eine Münze nach der anderen. autoAt am Eintrag verhindert, dass mehrere Geräte oder Fenster dieselbe Münze suchen */
 let reOff=false,autoWait=0,autoRun=false;try{reOff=localStorage.getItem('muenz-re2')==='1';autoWait=+localStorage.getItem('muenz-wait')||0}catch{}
 const hold=ms=>{autoWait=Date.now()+ms;try{localStorage.setItem('muenz-wait',autoWait)}catch{}};
 const shallow=()=>coins.filter(c=>c.valuedAt&&!c.deep&&own(c)==null).sort((a,b)=>(mid(b)??0)*qty(b)-(mid(a)??0)*qty(a));
 const twinOf=c=>coins.some(x=>x.id!==c.id&&x.valuedAt&&alike(x,c));
 const dueList=()=>[...pending().filter(c=>!twinOf(c)),...shallow().filter(c=>(mid(c)??0)*qty(c)>=5)];
-const spent=()=>coins.filter(c=>c.autoAt>Date.now()-72e6).length;
-const nextAuto=()=>spent()>=10?null:dueList().find(c=>!failed.has(c.id)&&!(c.autoAt>Date.now()-(c.autoErr?216e5:36e4)));
+const nextAuto=()=>dueList().find(c=>!failed.has(c.id)&&!(c.autoAt>Date.now()-(c.autoErr?216e5:36e4)));
 function auto(){if(busy||!sample||!fresh||!lim?.webSearch||document.hidden||Date.now()<autoWait||[...jobs.values()].some(j=>j.state==='run'))return;const c=nextAuto();if(c)valueAll([c.id],true)}
 setInterval(auto,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(auto,1500)});
-function reDraw(){const n=dueList().length;$('re').hidden=reOff||busy||!n||!lim?.webSearch;const t=Date.now()<autoWait?`Die automatische Suche pausiert bis ${new Date(autoWait).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`:spent()>=10?'Für heute sind die 10 automatischen Suchen verbraucht, morgen geht es weiter.':'Die Suche läuft von selbst, solange die Seite offen ist, bis zu 10 Münzen am Tag.';
+function reDraw(){const n=dueList().length;$('re').hidden=reOff||busy||!n||!lim?.webSearch;const t=Date.now()<autoWait?`Die automatische Suche pausiert bis ${new Date(autoWait).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`:'Die Suche läuft von selbst, solange die Seite offen ist, eine Münze nach der anderen.';
  $('ret').textContent=`${n===1?'Eine Münze wartet':n+' Münzen warten'} auf eine genaue Wertsuche. ${t}`;$('reall').textContent=n===1?'Jetzt suchen':`Alle ${n} jetzt suchen`}
 $('reall').onclick=()=>{hold(0);valueAll(dueList().map(c=>c.id))};
 $('rex').onclick=()=>{reOff=true;try{localStorage.setItem('muenz-re2','1')}catch{}reDraw()};
