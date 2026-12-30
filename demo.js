@@ -170,13 +170,25 @@ addEventListener('DOMContentLoaded', async () => {
     $('impick').textContent = 'Neue Datei importieren';
     $('imdel').hidden = false;
   }
+  /* Geschlossen bleibt geschlossen, auch nach dem Neuladen. Der Knopf unten auf der Seite öffnet den Kasten wieder */
+  const key = mine ? 'muenz-box-eigene' : 'muenz-box-demo', show = document.createElement('button');
+  const shut = on => {$('imbox').hidden = on; show.hidden = !on; try {on ? localStorage.setItem(key, '1') : localStorage.removeItem(key)} catch {}};
+  show.type = 'button';
+  show.id = 'imshow';
+  show.textContent = mine ? 'Import und Speicherort' : 'Eigene Sammlung importieren';
+  show.onclick = () => {shut(false); $('imbox').scrollIntoView({block: 'center'}); $('impick').focus({preventScroll: true})};
+  document.querySelector('footer').append(show);
+  let closed = false;
+  try {closed = localStorage.getItem(key) === '1'} catch {}
+  shut(closed);
+  $('imx').onclick = () => shut(true);
   $('impick').onclick = () => $('imfile').click();
   $('imfile').onchange = async e => {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
     $('impick').disabled = $('imdel').disabled = true;
-    try {await bring(f, say); location.reload()} catch (x) {
+    try {await bring(f, say); try {localStorage.removeItem('muenz-box-eigene')} catch {} location.reload()} catch (x) {
       say(x?.text || (x?.name === 'QuotaExceededError' ? 'Im Browser ist nicht genug Speicherplatz frei. Es wurde nichts geändert.' : 'Der Import hat nicht geklappt. Es wurde nichts geändert.'));
       $('impick').disabled = $('imdel').disabled = false;
     }
