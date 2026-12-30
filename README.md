@@ -1,0 +1,46 @@
+# Münzinventar
+
+Inventory for a coin collection, in German. Photograph a coin, and Claude identifies it, looks up prices on the web and adds it to the inventory.
+
+![Münzinventar with sample data](screenshot.jpg)
+
+- Scans run in the background, so the next coin can be photographed right away
+- Recognises coins that are already in the inventory and counts them up
+- Points out when the side with the year or mint mark is missing
+- Shows a price range per coin, with the prices behind it
+- Splits the total into metal value and collector value
+- CSV export
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The app, a single file that runs as a Claude artifact |
+| `demo.js` | Stand-in for the Claude connection, with invented sample coins |
+| `build.mjs` | Builds the standalone demo into `demo/` |
+
+## Run the demo
+
+```
+node build.mjs
+```
+
+Then serve `demo/` with any static server. Photo recognition and price search are switched off there, because they need Claude.
+
+## Run the app
+
+Publish `index.html` as a Claude artifact with these capabilities:
+
+```json
+{
+  "db": {"rules": [
+    {"path": "coins", "read": "view", "write": "admin"},
+    {"path": "scans", "read": "admin", "write": "admin"}
+  ]},
+  "assets": {},
+  "sample": {"images": true, "webSearch": true},
+  "downloads": true
+}
+```
+
+Coins and photos are stored in the artifact, not in this repository.
