@@ -9,6 +9,7 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Scans run in the background, so the next coin can be photographed right away
 - Recognises coins that are already in the inventory and counts them up
 - Points out when the side with the year or mint mark is missing
+- Shows every thumbnail upright; the angle comes from the scan and can be corrected by hand
 - Shows a price range per coin, with the prices behind it
 - Splits the total into metal value and collector value
 - CSV export, and a ZIP export with all photos
