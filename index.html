@@ -29,7 +29,7 @@ input[type=radio]{width:20px;min-height:20px;accent-color:var(--gold);flex:none}
 .cell .row{justify-content:center;margin-top:8px}.cell .row button{padding:8px 14px;font-size:15px;min-height:44px}.wait img{opacity:.45}
 .cell b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cell small{display:block;font-size:14px;color:var(--soft)}
 .cell .num{display:block;font-size:20px;margin-top:4px}
-#msg:not(:empty),#merged:not(:empty),.twin,#flips,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+#msg:not(:empty),#merged:not(:empty),.twin,#flips,#fails,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
 #job{display:flex;gap:14px;align-items:center;justify-content:space-between}
 dialog{border:0;padding:0;width:min(640px,100%);max-width:100%;max-height:94%;margin:auto;border-radius:16px;background:var(--felt);color:var(--ink)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
@@ -47,7 +47,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--soft);cursor
 #snap{position:fixed;z-index:2;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:72px;height:72px;padding:0;border-radius:50%;background:var(--gold);color:var(--dark);border:0;box-shadow:0 6px 18px #1c0207;display:grid;place-items:center}#snap svg{width:36px;height:36px}footer.wrap{padding-bottom:112px}
 .twin .row{margin-top:10px}.note{position:relative}#merged .note+.note{margin-top:16px}#merged .note>span{padding-right:40px}#msg{padding-right:52px!important}#msg:empty+.x{display:none}button.x{background:none;color:var(--ink);opacity:1;position:absolute;top:-10px;right:-12px;width:46px;height:46px;min-height:0;padding:0;border:0;font-size:26px;line-height:1}#msg+.x{top:4px;right:4px}
 #flips>b{font-weight:600}.side{display:grid;grid-template-columns:56px 1fr;gap:10px 12px;margin-top:14px;align-items:center}.side img{width:56px;height:56px;border-radius:50%;object-fit:cover}.side p{grid-column:2}.side small{display:block;font-size:14px;color:var(--soft)}.side .row{grid-column:1/-1}#flips>.soft{margin-top:12px}
-#re #ret{display:block;padding-right:40px}#re .row{margin-top:10px}#re .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#ret,#failt{display:block;padding-right:40px}#failc{color:var(--soft);font-size:14px}#re .row,#fails .row{margin-top:10px}#re .x,#fails .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 #also button{display:block;margin-top:8px;text-align:left}
 fieldset{border:0;margin:0;padding:0}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
@@ -68,6 +68,7 @@ footer{color:var(--soft);font-size:14px}
 <main class="wrap">
 <div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="twins"></div><div id="flips" hidden></div><input id="turn" type="file" accept="image/*" capture="environment" hidden>
 <div id="job" hidden><span id="jobt" role="status"></span><button id="jobb"></button></div>
+<div id="fails" class="note" hidden><span id="failt" role="status"></span><small id="failc"></small><div class="row"><button class="main" id="failb">Noch einmal versuchen</button></div><button id="failx" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
 <div id="re" class="note" hidden><span id="ret"></span><div class="row"><button id="re10">Die 10 wertvollsten</button><button id="reall">Alle</button></div><button id="rex" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
 <nav id="nav" aria-label="Ansicht" hidden><a href="#tableau">Tableau</a><a href="#metall-und-sammlerwert">Metall und Sammlerwert</a></nav>
 <section id="split" hidden></section>
@@ -245,7 +246,7 @@ ${JSON.stringify(ev.map(p=>[p.art,p.eur,p.date,p.grade,host(p.url)]))}
 Suche jetzt auf ANDEREN Websites weiter, nenne in prices nur neue Belege und bilde low und high aus allen zusammen.`:''}
 So bildest du die Spanne für ein Stück in dieser Erhaltung: Erzielte Verkäufe zählen am meisten, neuere mehr als alte. Händlerpreise zählen mit etwa 15 bis 25 % Abschlag. Ankaufspreise sind eine Untergrenze. Katalogwerte und offene Angebote dienen nur zur Kontrolle. Belege für eine deutlich bessere Erhaltung, zertifizierte Stücke oder andere Varianten nennst du nur, wenn du sie umrechnest. Lass Ausreißer weg. Bei alten Belegen für Edelmetallmünzen rechne den heutigen Metallkurs ein. Mach die Spanne so eng, wie die Belege es erlauben. Eine Edelmetallmünze ist mindestens ihren Metallwert wert. Umlaufmünzen ohne Sammlerwert sind nur ihren Nennwert wert. Ist die Erhaltung unklar, nimm eine mittlere an. Erfinde nichts: Findest du keine Grundlage, setze low und high auf null.
 Antworte nur mit einem JSON-Objekt: {"low":Zahl in Euro oder null,"high":Zahl in Euro oder null,"melt":Metallwert in Euro oder null,"why":"1 bis 3 kurze Sätze auf Deutsch: worauf der Wert beruht und was ihn ändern würde","prices":[{"art":"auktion|verkauf|haendler|katalog|ankauf|angebot","eur":Preis je Stück umgerechnet in Euro,"date":"Jahr oder Datum des Preises oder null","grade":"Erhaltung des Belegs oder null","title":"kurzer Name der Seite","url":"https://..."}]}
-prices enthält nur Preise, die du in dieser Suche wirklich auf einer Seite gefunden hast, höchstens 8, je Website höchstens 2. Seiten nur zum Metallkurs gehören nicht hinein.`,{signal,cache:false,...(web?{webSearch:true}:{})});
+prices enthält nur Preise, die du in dieser Suche wirklich auf einer Seite gefunden hast, höchstens 8, je Website höchstens 2. Seiten nur zum Metallkurs gehören nicht hinein.`,{signal,cache:false,...(web?{webSearch:true}:{})}).catch(e=>{const x=e?.code==='invalid_json'&&salvage(e.text);if(x)return x;throw e});
  const range=r=>{let a=num(r?.low),b=num(r?.high);a??=b;b??=a;if(a!=null&&a>b)[a,b]=[b,a];return a==null||a<0?[null,null]:[a,b]};
  const list=r=>(web&&Array.isArray(r?.prices)?r.prices:[]).filter(p=>p&&ART[p.art]&&num(p.eur)>0&&/^https?:\/\//.test(p.url)).slice(0,8).map(p=>({art:p.art,eur:num(p.eur),date:S(p.date,20),grade:S(p.grade,30),title:S(p.title,120),url:S(p.url,600)}));
  let r=await call(),prices=list(r),[a,b]=range(r);
@@ -260,15 +261,28 @@ prices enthält nur Preise, die du in dieser Suche wirklich auf einer Seite gefu
   Object.assign(d,{low:a,high:b,why:S(r?.why,900),prices:prices.slice(0,12),sources:prices.slice(0,12).map(p=>({title:p.title,url:p.url}))})}
  await db.doc('coins/'+c.id).update(d);return d}
 
+/* Gescheiterte und liegen gebliebene Wertsuchen: nie von selbst wiederholen, sondern mit einem Tipp */
+const failed=new Map;let halt='';
+function failDraw(){for(const id of failed.keys())if(!coins.some(c=>c.id===id))failed.delete(id);const F1=[...failed].filter(([,k])=>k),rest=failed.size-F1.length,t=F1.map(([id])=>coins.find(c=>c.id===id).title);$('fails').hidden=busy||!failed.size;
+ $('failt').textContent=[halt,t.length?`Bei ${t.length===1?`„${t[0]}“`:t.length+' Münzen'} hat die Wertsuche nicht geklappt.`:'',rest?`${rest===1?'Eine weitere Münze wartet':rest+' weitere Münzen warten'} noch.`:'','Die bisherigen Werte bleiben erhalten.'].filter(Boolean).join(' ');
+ $('failc').textContent=F1.length?'Fehlercode: '+[...new Set(F1.map(x=>x[1]))].join(', '):''}
+$('failb').onclick=()=>{const ids=[...failed.keys()];failed.clear();valueAll(ids)};$('failx').onclick=()=>{failed.clear();halt='';failDraw()};
+/* Antwort nicht als JSON lesbar oder abgeschnitten: vollständige Angaben daraus retten, statt neu zu suchen */
+function salvage(t){t=String(t||'');const n=k=>{const m=[...t.matchAll(new RegExp('"'+k+'"\\s*:\\s*(-?[\\d.]+)(?=\\s*[,}])','g'))].pop();return m?+m[1]:null},low=n('low'),high=n('high');if(low==null||high==null)return null;
+ const w=[...t.matchAll(/"why"\s*:\s*("(?:[^"\\]|\\.)*")/g)].pop(),js=x=>{try{return JSON.parse(x)}catch{return null}};
+ return{low,high,melt:n('melt'),why:w?js(w[1])||'':'',prices:(t.match(/\{[^{}]*"art"[^{}]*\}/g)||[]).map(js).filter(Boolean)}}
+
 async function valueAll(ids){
  for(const id of ids)if(id!==vnow&&!vq.includes(id))vq.push(id);
- if(busy||!sample||!vq.length)return;busy=true;stop=new AbortController();$('msg').textContent='';let bad=0;
+ if(busy||!sample||!vq.length)return;busy=true;stop=new AbortController();$('msg').textContent='';halt='';failDraw();let bad=0;
  while(vq.length){const c=coins.find(x=>x.id===vq[0]);if(!c){vq.shift();continue}
   vnow=vq.shift();jobDraw(`Suche Wert: ${c.title}.${vq.length?` Danach noch ${vq.length}.`:''} Du kannst weiter Münzen hinzufügen.`);
   if(cur?.id===vnow)valDraw(c);
-  try{await valueOne(c,stop.signal)}catch(e){if(e?.code==='cancelled')break;if(coins.some(x=>x.id===c.id)){$('msg').textContent=c.title+': '+say(e);if(!['invalid_json','upstream_error','refused','empty_completion'].includes(e?.code)||++bad>1)break}}
+  try{await valueOne(c,stop.signal);bad=0;failed.delete(c.id)}catch(e){if(e?.code==='cancelled')break;if(coins.some(x=>x.id===c.id)){failed.set(c.id,e?.code||'unbekannt');
+   /* Eine Münze scheitert: weiter mit der nächsten. Drei hintereinander oder ein Limit: anhalten, der Rest wartet */
+   const own1=['invalid_json','upstream_error','refused','empty_completion'].includes(e?.code);if(!own1||++bad>2){for(const id of vq)if(!failed.has(id))failed.set(id,'');halt=own1?'':say(e);break}}}
   vnow=null;if(cur?.id===c.id)valDraw(coins.find(x=>x.id===c.id)||cur)}
- busy=false;stop=vnow=null;vq=[];jobDraw();twinsDraw();if(cur?.id)valDraw(coins.find(x=>x.id===cur.id)||cur)}
+ busy=false;stop=vnow=null;vq=[];failDraw();jobDraw();twinsDraw();if(cur?.id)valDraw(coins.find(x=>x.id===cur.id)||cur)}
 
 /* Fotos */
 const load=f=>new Promise((ok,no)=>{const i=new Image,u=typeof f==='string'?f:URL.createObjectURL(f);i.onload=()=>ok(i);i.onerror=()=>{no({code:'image_rejected'})};i.src=u});
