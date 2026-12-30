@@ -15,6 +15,7 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Reads labels, certificates and packaging: photograph them with the coin or later, empty fields are filled in, and the page asks before replacing anything
 - Shows a price range per coin, with the prices behind it
 - Flags coins that could be a much more valuable variant, says which feature to check and links the source; the value only changes once the feature is confirmed
+- Variants screen: every candidate with its estimated chance (variant mintage divided by type mintage), value, what to check and sources, plus the hit rate of your own checks; Claude can search the web for more variants per coin
 - Splits the total into metal value and collector value
 - CSV export, and a ZIP export with all photos
 - The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded unless you add an API key
