@@ -10,6 +10,8 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Recognises coins that are already in the inventory and counts them up
 - Points out when the side with the year or mint mark is missing
 - Shows every thumbnail upright; the angle comes from the scan and can be corrected by hand
+- Front and back can be photographed in any order, also for up to 40 photos at once; the page pairs the sides and names them, and a tap corrects it
+- Whole album pages: photograph the page, turn it over, photograph it again. The page mirrors the pockets, so every coin gets its own front and back. A second side can also be added to existing entries without changing the count
 - Reads labels, certificates and packaging: photograph them with the coin or later, empty fields are filled in, and the page asks before replacing anything
 - Shows a price range per coin, with the prices behind it
 - Flags coins that could be a much more valuable variant, says which feature to check and links the source; the value only changes once the feature is confirmed

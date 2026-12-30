@@ -121,14 +121,22 @@ const bring = async (file, note) => {
     /* Hier erfasste Münzen bleiben, bis sie bestimmt in der Datei zurückkommen */
     const back = id => data.coins.some(c => c && (c.id === id || Array.isArray(c.from) && c.from.some(f => f === id || String(f).startsWith(id + '-'))));
     /* Nur hier erfasste Münzen in der Datei: Das ist die kleine Datei für Claude. Sie ergänzt, statt die Sammlung zu ersetzen */
-    const part = !!mine && data.coins.every(c => c?.here);
+    const part = !!mine && data.coins.every(c => c?.here || c?.extra?.length);
     const kept = [...store].map(([k, v]) => [k.slice(6), v]).filter(([id, v]) => (part || v.here) && !back(id));
-    const held = new Set(kept.flatMap(([, v]) => [v.thumb, ...(v.photos || []), ...(v.labels || []), ...Object.values(v.views || {})]).filter(Boolean));
+    /* Zweite Seiten, die Claude noch nicht hat, bleiben am Eintrag */
+    const wait = new Map();
+    for (const [k, v] of store) {
+      const open = (v.extra || []).filter(p => !data.coins.some(c => c?.got?.includes(p) || c?.extra?.includes(p))), to = data.coins.find(c => c && (c.id === k.slice(6) || c.from?.includes?.(k.slice(6))));
+      if (open.length && to && !v.here) wait.set(to.id, [...(wait.get(to.id) || []), ...open]);
+    }
+    const held = new Set([...wait.values()].flat());
+    for (const id of kept.flatMap(([, v]) => [v.thumb, ...(v.photos || []), ...(v.labels || []), ...(v.extra || []), ...Object.values(v.views || {})]).filter(Boolean)) held.add(id);
     if (!mine) for (const id of held) {
       const b = await (await fetch(pics.get(id))).blob(), p = {bytes: await b.arrayBuffer(), type: b.type};
       await tx('photos', 'readwrite', t => {t.objectStore('photos').put(p, id)});
     }
-    const coins = data.coins.filter(c => c && typeof c === 'object').map(({id, views, ...c}) => [String(id || crypto.randomUUID()), {...c, thumb: pic(c.thumb), photos: (Array.isArray(c.photos) ? c.photos : []).map(pic), ...(Array.isArray(c.labels) ? {labels: c.labels.map(pic)} : {}), sources: web(c.sources), prices: web(c.prices)}]);
+    const coins = data.coins.filter(c => c && typeof c === 'object').map(({id, views, ...c}) => [String(id || crypto.randomUUID()), {...c, thumb: pic(c.thumb), photos: (Array.isArray(c.photos) ? c.photos : []).map(pic), ...Object.fromEntries(['labels', 'front', 'back', 'whole', 'extra'].filter(k => Array.isArray(c[k])).map(k => [k, c[k].map(pic)])), ...(Array.isArray(c.pieces) ? {pieces: c.pieces.map(x => ({...x, f: pic(x?.f), b: pic(x?.b)}))} : {}), sources: web(c.sources), prices: web(c.prices)}]);
+    for (const [id, c] of coins) if (wait.has(id)) c.extra = [...(c.extra || []), ...wait.get(id)];
     await tx(['coins', 'photos', 'meta'], 'readwrite', t => {
       t.objectStore('coins').clear();
       for (const [k, v] of [...coins, ...kept]) t.objectStore('coins').put(v, k);
