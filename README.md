@@ -2,6 +2,8 @@
 
 Inventory for a coin collection, in German. Photograph a coin, and Claude identifies it, looks up prices on the web and adds it to the inventory.
 
+Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
+
 ![Münzinventar with sample data](screenshot.jpg)
 
 - Scans run in the background, so the next coin can be photographed right away
@@ -26,6 +28,8 @@ node build.mjs
 ```
 
 Then serve `demo/` with any static server. Photo recognition and price search are switched off there, because they need Claude.
+
+The `gh-pages` branch holds the built demo that GitHub Pages serves. To update it, build and copy the contents of `demo/` there.
 
 ## Run the app
 
