@@ -11,14 +11,15 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Points out when the side with the year or mint mark is missing
 - Shows a price range per coin, with the prices behind it
 - Splits the total into metal value and collector value
-- CSV export
+- CSV export, and a ZIP export with all photos
+- The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The app, a single file that runs as a Claude artifact |
-| `demo.js` | Stand-in for the Claude connection, with invented sample coins |
+| `demo.js` | Stand-in for the Claude connection: invented sample coins, or an imported collection from this browser |
 | `build.mjs` | Builds the standalone demo into `demo/` |
 
 ## Run the demo
