@@ -37,7 +37,7 @@ const D = [
   melt: fineness ? Math.round(weight * fineness / 1000 * (metal === 'Gold' ? 108 : 1.24) * 100) / 100 : null, web: false, deep: 1, valuedAt: now, createdAt: now - i * 1000,
 }]);
 const store = new Map(), subs = [], pics = new Map();
-let mine = null;
+let mine = null, broke = null;
 
 /* Speicher im Browser: Münzen und Fotos, dazu wann importiert wurde */
 const open = () => new Promise((ok, no) => {
@@ -46,7 +46,7 @@ const open = () => new Promise((ok, no) => {
   q.onsuccess = () => ok(q.result);
   q.onerror = () => no(q.error);
 });
-const tx = async (names, mode, f) => {
+const once = async (names, mode, f) => {
   const base = await open();
   try {
     return await new Promise((ok, no) => {
@@ -56,6 +56,13 @@ const tx = async (names, mode, f) => {
     });
   } finally {base.close()}
 };
+/* Safari verliert manchmal kurz die Verbindung zum Speicher, etwa nach der Dateiauswahl: dann noch einmal versuchen */
+const tx = async (names, mode, f) => {
+  for (let n = 0; ; n++) try {return await once(names, mode, f)} catch (e) {
+    if (n > 2 || !['UnknownError', 'InvalidStateError', 'AbortError'].includes(e?.name)) throw e;
+    await new Promise(r => setTimeout(r, 300 * (n + 1)));
+  }
+};
 const all = async name => {
   const keys = await tx(name, 'readonly', t => t.objectStore(name).getAllKeys());
   const vals = await tx(name, 'readonly', t => t.objectStore(name).getAll());
@@ -64,6 +71,11 @@ const all = async name => {
 /* Fotos liegen als Bytes im Speicher, weil Safari Blobs dort nicht zuverlässig hält */
 const show = (id, {bytes, type}) => pics.set(id, URL.createObjectURL(new Blob([bytes], {type})));
 window.__bild = id => pics.get(id);
+/* Große Fotos erst holen, wenn sie gebraucht werden: Alle auf einmal sind für ein Handy zu viel */
+window.__bereit = async id => {
+  if (!mine || !id || pics.has(id)) return;
+  try {const p = await tx('photos', 'readonly', t => t.objectStore('photos').get(id)); if (p && !pics.has(id)) show(id, p)} catch {}
+};
 
 /* ZIP ohne Kompression lesen, Foto für Foto, damit auch große Dateien auf dem Handy gehen */
 const unzip = async file => {
@@ -97,6 +109,7 @@ const bring = async (file, note) => {
   if (data?.format !== 'muenzinventar' || !Array.isArray(data.coins) || !data.coins.length) throw {text: 'Die Münzliste in dieser Datei ist nicht lesbar.'};
   const root = main.slice(0, -'muenzen.json'.length), list = Object.entries(data.photos || {}), run = crypto.randomUUID() + '/';
   let miss = 0;
+  navigator.storage?.persist?.().catch(() => {});
   /* Neue Fotos erst dazulegen, dann alles auf einmal umschalten: Bricht der Import ab, bleibt die alte Sammlung ganz */
   try {
     for (const [i, [id, f]] of list.entries()) {
@@ -107,7 +120,9 @@ const bring = async (file, note) => {
     const pic = id => id ? run + id : id;
     /* Hier erfasste Münzen bleiben, bis sie bestimmt in der Datei zurückkommen */
     const back = id => data.coins.some(c => c && (c.id === id || Array.isArray(c.from) && c.from.some(f => f === id || String(f).startsWith(id + '-'))));
-    const kept = [...store].map(([k, v]) => [k.slice(6), v]).filter(([id, v]) => v.here && !back(id));
+    /* Nur hier erfasste Münzen in der Datei: Das ist die kleine Datei für Claude. Sie ergänzt, statt die Sammlung zu ersetzen */
+    const part = !!mine && data.coins.every(c => c?.here);
+    const kept = [...store].map(([k, v]) => [k.slice(6), v]).filter(([id, v]) => (part || v.here) && !back(id));
     const held = new Set(kept.flatMap(([, v]) => [v.thumb, ...(v.photos || []), ...Object.values(v.views || {})]).filter(Boolean));
     if (!mine) for (const id of held) {
       const b = await (await fetch(pics.get(id))).blob(), p = {bytes: await b.arrayBuffer(), type: b.type};
@@ -119,21 +134,22 @@ const bring = async (file, note) => {
       for (const [k, v] of [...coins, ...kept]) t.objectStore('coins').put(v, k);
       const p = t.objectStore('photos'), q = p.getAllKeys();
       q.onsuccess = () => {for (const k of q.result) if (!k.startsWith(run) && !held.has(k)) p.delete(k)};
-      t.objectStore('meta').put({at: Date.now(), exportedAt: data.exportedAt, miss}, 'import');
+      t.objectStore('meta').put({at: Date.now(), exportedAt: part ? mine.exportedAt : data.exportedAt, miss}, 'import');
     });
+    const stay = kept.filter(([, v]) => v.here).length;
+    return `Import fertig: ${coins.length === 1 ? 'eine Münze' : coins.length + ' Einträge'} mit ${list.length - miss} Bildern.${stay ? ` ${stay === 1 ? 'Eine hier erfasste Münze ist' : stay + ' hier erfasste Münzen sind'} geblieben.` : ''}`;
   } catch (e) {
     await tx('photos', 'readwrite', t => {const p = t.objectStore('photos'), q = p.getAllKeys(); q.onsuccess = () => {for (const k of q.result) if (k.startsWith(run)) p.delete(k)}}).catch(() => {});
     throw e;
   }
-  navigator.storage?.persist?.().catch(() => {});
 };
 
 const ready = (async () => {
   try {mine = await tx('meta', 'readonly', t => t.objectStore('meta').get('import')) || null} catch {}
-  if (mine) {
-    for (const [id, p] of await all('photos')) show(id, p);
+  if (mine) try {
     for (const [id, c] of await all('coins')) store.set('coins/' + id, c);
-  } else for (const [k, v] of D) store.set(k, v);
+    for (const c of store.values()) await window.__bereit(c.thumb);
+  } catch (e) {broke = e} else for (const [k, v] of D) store.set(k, v);
 })();
 
 const snap = c => {const docs = [...store].filter(([k]) => k.startsWith(c + '/')).map(([k, v]) => ({id: k.split('/')[1], data: () => ({...v})})); return {docs, empty: !docs.length, metadata: {fromCache: false}}};
@@ -166,14 +182,39 @@ const downloads = {save: async ({filename, data}) => {
 }};
 window.claude = {use: async n => {await ready; return ({db, assets, downloads})[n] ?? null}};
 
-/* Kasten oben auf der Seite: Import, Hinweis zum Speicherort, Entfernen */
+/* Kasten oben auf der Seite: Import, Hinweis zum Speicherort, Entfernen. Der Import geht sofort, auch wenn die Sammlung noch lädt oder nicht lesbar ist */
 addEventListener('DOMContentLoaded', async () => {
-  await ready;
   const $ = i => document.getElementById(i), day = t => new Date(t).toLocaleDateString('de-DE');
   const say = t => {$('imnote').textContent = t};
+  const why = e => ({
+    QuotaExceededError: 'Im Browser ist nicht genug Speicherplatz frei.',
+    NotReadableError: 'Die Datei konnte nicht gelesen werden. Liegt sie in iCloud, öffne erst die App „Dateien“ und lade sie dort herunter.',
+    NotFoundError: 'Die Datei wurde nicht gefunden. Liegt sie in iCloud, öffne erst die App „Dateien“ und lade sie dort herunter.',
+  })[e?.name] || `Der Import hat nicht geklappt. Fehler: ${[e?.name, e?.message].filter(Boolean).join(', ') || 'unbekannt'}.`;
+  const pick = () => $('imfile').click(), busy = on => {for (const i of ['impick', 'imdel', 'imtop']) $(i).disabled = on; if (!on) $('imtop').textContent = 'Importieren'};
+  const look = () => {$('imbox').hidden = false; $('imbox').scrollIntoView({block: 'nearest'})};
+  $('impick').onclick = $('imtop').onclick = pick;
+  $('imfile').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    busy(true);
+    look();
+    say('Datei wird gelesen …');
+    try {
+      await ready;
+      const done = await bring(f, t => {say(t); $('imtop').textContent = t});
+      try {localStorage.removeItem('muenz-box-eigene'); sessionStorage.setItem('muenz-import', done)} catch {}
+      location.reload();
+    } catch (x) {
+      say(`${x?.text || why(x)} An deiner Sammlung wurde nichts geändert.`);
+      e.target.value = '';
+      busy(false);
+      look();
+    }
+  };
+  await ready;
   if (mine) {
     $('imtext').textContent = `Deine importierte Sammlung${mine.exportedAt ? `, Stand ${day(mine.exportedAt)}` : ''}. Sie liegt nur in diesem Browser auf diesem Gerät und wird nirgends hochgeladen. Behalte die Exportdatei: Safari kann Daten löschen, wenn du die Seite länger als sieben Tage nicht öffnest. Neue Münzen kannst du hier fotografieren. Bestimmen und bewerten kann sie nur Claude.`;
-    if (mine.miss) say(`${mine.miss} Fotos fehlten in der Datei.`);
     $('impick').textContent = 'Neue Datei importieren';
     $('imdel').hidden = false;
   }
@@ -185,21 +226,14 @@ addEventListener('DOMContentLoaded', async () => {
   show.textContent = mine ? 'Import und Speicherort' : 'Eigene Sammlung importieren';
   show.onclick = () => {shut(false); $('imbox').scrollIntoView({block: 'center'}); $('impick').focus({preventScroll: true})};
   document.querySelector('footer').append(show);
-  let closed = false;
-  try {closed = localStorage.getItem(key) === '1'} catch {}
-  shut(closed);
+  let closed = false, news = '';
+  try {closed = localStorage.getItem(key) === '1'; news = sessionStorage.getItem('muenz-import') || ''; sessionStorage.removeItem('muenz-import')} catch {}
+  if (!$('imtop').disabled) {
+    shut(closed);
+    if (broke) {look(); say(`Die gespeicherte Sammlung konnte nicht gelesen werden (${broke.name || 'Fehler'}). Lade die Seite neu oder importiere deine Exportdatei noch einmal.`)}
+    else if (news) {look(); say(news + (mine?.miss ? ` ${mine.miss} Fotos fehlten in der Datei.` : ''))}
+  }
   $('imx').onclick = () => shut(true);
-  $('impick').onclick = () => $('imfile').click();
-  $('imfile').onchange = async e => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    $('impick').disabled = $('imdel').disabled = true;
-    try {await bring(f, say); try {localStorage.removeItem('muenz-box-eigene')} catch {} location.reload()} catch (x) {
-      say(x?.text || (x?.name === 'QuotaExceededError' ? 'Im Browser ist nicht genug Speicherplatz frei. Es wurde nichts geändert.' : 'Der Import hat nicht geklappt. Es wurde nichts geändert.'));
-      $('impick').disabled = $('imdel').disabled = false;
-    }
-  };
   let sure = false;
   $('imdel').onclick = async () => {
     if (!sure) {sure = true; $('imdel').textContent = 'Wirklich aus diesem Browser entfernen?'; return}

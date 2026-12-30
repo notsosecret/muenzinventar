@@ -124,7 +124,7 @@ function pic(id,rot){const box=el('img',{alt:'',loading:'lazy'});if(angle(rot))b
 /* Foto in der Detailansicht: erst das kleine Bild, dazu sagt der Text, was los ist. views: verkleinerte Fassungen, Foto-Id zu Bild-Id */
 const viewOf=p=>coins.find(c=>c.views?.[p])?.views[p],made1=new Set;
 function shot(c,p,i){const st=el('span',{className:'st',textContent:'Foto lädt …'}),box=el('div',{className:'shot'},...!i&&c.thumb?[el('img',{src:url(c.thumb),alt:'',className:'low'})]:[],st);let n=0,slow;
- const go=()=>{const v=n<1?viewOf(p):null,im=el('img',{alt:`Foto ${i+1} von ${c.title}`});clearTimeout(slow);slow=setTimeout(()=>{st.textContent='Foto lädt noch, die Verbindung ist langsam'},8000);
+ const go=async()=>{const v=n<1?viewOf(p):null;await window.__bereit?.(v||p);const im=el('img',{alt:`Foto ${i+1} von ${c.title}`});clearTimeout(slow);slow=setTimeout(()=>{st.textContent='Foto lädt noch, die Verbindung ist langsam'},8000);
   im.onload=()=>{clearTimeout(slow);box.replaceChildren(im);if(!viewOf(p))shrink(c.id,p,im)};
   im.onerror=()=>{clearTimeout(slow);if(!box.isConnected)return;if(++n<3){st.textContent='Foto lädt noch, neuer Versuch …';setTimeout(go,1500*n);return}
    st.replaceChildren('Foto nicht geladen. Es ist noch gespeichert. ',el('button',{type:'button',textContent:'Erneut laden',onclick:()=>{n=0;st.replaceChildren('Foto lädt …');go()}}))};
@@ -230,6 +230,18 @@ function splitDraw(){const R=rates(),L=coins.map(c=>({c,q:qty(c),p:part(c,R)})),
   b.onclick=()=>openCoin(c);return b});
  $('split').replaceChildren(el('div',{className:'hero'},...o),el('div',{},el('div',{className:'row',style:'justify-content:space-between;margin-bottom:14px'},el('h2',{textContent:'Je Münze'}),S2),...rows))}
 addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+/* Zurückwischen: Ein offenes Fenster hat einen eigenen Schritt im Verlauf, zurück schließt es. leave heißt: Diesen Schritt nehmen wir gerade selbst zurück */
+const shown=()=>$('det').open||$('new').open,layer=()=>!!history.state?.fenster;let leave=false,stay=false;
+const enter=()=>{stay=false;if(!layer()&&!leave)try{history.pushState({fenster:1},'')}catch{}};
+const settle=()=>{if(!shown()&&layer()&&!stay&&!leave){leave=true;history.back()}};
+try{if(layer())history.replaceState(null,'')}catch{}
+addEventListener('popstate',()=>{if(leave){leave=false;if(shown())enter();return}if(layer())settle();else for(const d of['det','new'])if($(d).open)$(d).close()});
+for(const d of['det','new'])$(d).addEventListener('close',settle);
+/* Reiter: Von den anderen Ansichten führt zurück immer zum Tableau, nicht durch jeden früheren Wechsel */
+let fromHome=false;addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#tableau')fromHome=false});
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey)return;const h=a.getAttribute('href'),home=!location.hash||location.hash==='#tableau';
+ if(h===(location.hash||'#tableau')){e.preventDefault();return}
+ if(home){fromHome=true;return}e.preventDefault();if(h==='#tableau'&&fromHome)history.back();else location.replace(h)});
 function jobTile(j){const p=el('span',{className:'pit wait'});j.prev||=j.blobs?.[0]?URL.createObjectURL(j.blobs[0]):j.photos?.[0]?url(j.photos[0]):'';if(j.prev)p.append(el('img',{src:j.prev,alt:''}));
  const d=el('div',{className:'cell'},p,el('b',{textContent:j.err?(j.wrong?'Andere Münze?':'Nicht erkannt'):j.state==='run'?'Wird erkannt …':j.state==='up'?'Wird hochgeladen …':'Wartet auf Erkennung'}));
  if(j.err)d.append(el('small',{textContent:j.err}));const row=el('div',{className:'row'});
@@ -351,7 +363,7 @@ function square(img,b){const W=img.naturalWidth,H=img.naturalHeight;let v=Array.
 /* solo: die Fassung ohne Claude auf GitHub Pages. Dort wird ein Foto gleich zu einem Eintrag, bestimmt wird es später bei Claude */
 const solo=!!window.__bild,NEU='Noch nicht bestimmt';
 let src='file',touched=false,aiOff=false,isUp;const up=new Promise(ok=>isUp=ok);
-function openNew(){$('nm').textContent='';pre();$('new').showModal()}
+function openNew(){$('nm').textContent='';pre();enter();$('new').showModal()}
 $('add').onclick=openNew;$('nx').onclick=()=>$('new').close();const ask=k=>{src=k;$(k).click()};$('pick').onclick=()=>ask('file');$('shoot').onclick=$('snap').onclick=()=>ask('cam');
 const perCall=()=>lim?.images?.maxCount||4;for(const k of['k1','k2','k3'])$(k).onchange=()=>{touched=true;pre()};
 $('file').onchange=$('cam').onchange=async e=>{const all=[...e.target.files];e.target.value='';let note='';if(!all.length)return;if(!$('new').open)openNew();if(all.length>3)$('nm').textContent='Fotos werden vorbereitet …';
@@ -369,7 +381,7 @@ function submit(){const t=Date.now(),hint=$('hint').value.trim(),one=!$('k2').ch
  const js=sets.map((g,i)=>({id:crypto.randomUUID(),createdAt:t+i,one,hint,blobs:g.map(f=>f.blob),state:'up'}));for(const j of js)jobs.set(j.id,j);
  for(const f of files)URL.revokeObjectURL(f.src);files=[];touched=touched&&$('k2').checked;$('hint').value='';$('more').open=false;paused=false;$('nm').textContent='';pre();$('new').scrollTop=0;draw();
  (async()=>{for(const j of js)if(jobs.has(j.id))await send(j)})()}
-$('go').onclick=()=>{submit();$('new').close()};$('next').onclick=()=>{submit();$('new').close();ask(src)};
+$('go').onclick=()=>{submit();$('new').close()};$('next').onclick=()=>{submit();stay=true;$('new').close();ask(src)};for(const k of['file','cam'])$(k).addEventListener('cancel',()=>{stay=false;settle()});
 async function plain(j){const i=await load(j.blobs[0]),thumb=(await assets.upload(await cut(i,square(i),360))).id,photos=[];URL.revokeObjectURL(i.src);for(const b of j.blobs)photos.push((await assets.upload(b)).id);
  await db.doc('coins/'+j.id).set({title:NEU,quantity:1,note:j.hint,photos,thumb,createdAt:j.createdAt,...(j.one?{}:{many:true})});await drop(j)}
 /* Scan sichern: danach übersteht er auch ein Schließen der Seite */
@@ -505,7 +517,7 @@ $('fields').append(...F.map(([k,l,w,t])=>{const i=el(k==='note'?'textarea':'inpu
 const show=(k,v)=>v==null?'':typeof v==='number'?String(v).replace('.',','):v;
 function openCoin(c){cur=c;$('dt').textContent=c.id?c.title:'Münze eintragen';$('dm').textContent='';$('del').hidden=!c.id;$('del').textContent='Löschen';
  for(const[k]of F)$('f-'+k).value=show(k,c[k]);
- $('dp').replaceChildren(...(c.photos||[]).map((p,i)=>shot(c,p,i)));rotDraw(c);alsoDraw(c);valDraw(c);if(!$('det').open)$('det').showModal();$('det').scrollTop=0}
+ $('dp').replaceChildren(...(c.photos||[]).map((p,i)=>shot(c,p,i)));rotDraw(c);alsoDraw(c);valDraw(c);if(!$('det').open){enter();$('det').showModal()};$('det').scrollTop=0}
 function rotDraw(c){const on=!!(c.id&&c.thumb);$('rot').hidden=!on;$('rot').firstChild.replaceChildren(...on?[pic(c.thumb,c.rot)]:[])}
 /* Drehen zeigt sich sofort, gespeichert wird kurz nach dem letzten Tippen */
 let rotT,rotJob=null;const rotSave=async()=>{clearTimeout(rotT);const x=rotJob;rotJob=null;if(!x)return;try{await db.doc('coins/'+x.id).update({rot:x.rot})}catch(e){local(x.id,{rot:x.old});draw();if(cur?.id===x.id){cur.rot=x.old;rotDraw(cur);$('dm').textContent=say(e)}else $('msg').textContent=say(e)}};
@@ -550,7 +562,7 @@ function zipper(){const parts=[],dir=[],T=new TextEncoder,D=new Date,day=(D.getF
  const head=(sig,n,crc,size,off)=>{const c=off!=null,b=new DataView(new ArrayBuffer(c?46:30)),o=c?2:0;b.setUint32(0,sig,true);if(c)b.setUint16(4,20,true);b.setUint16(4+o,20,true);b.setUint16(6+o,2048,true);b.setUint16(10+o,time,true);b.setUint16(12+o,day,true);b.setUint32(14+o,crc,true);b.setUint32(18+o,size,true);b.setUint32(22+o,size,true);b.setUint16(26+o,n,true);if(c)b.setUint32(42,off,true);return b};
  return{async add(name,blob){const n=T.encode(name),c=crc(new Uint8Array(await blob.arrayBuffer()));parts.push(head(0x04034b50,n.length,c,blob.size),n,blob);dir.push(head(0x02014b50,n.length,c,blob.size,at),n);at+=30+n.length+blob.size},
   end(){const size=dir.reduce((s,x)=>s+x.byteLength,0),b=new DataView(new ArrayBuffer(22));b.setUint32(0,0x06054b50,true);b.setUint16(8,dir.length/2,true);b.setUint16(10,dir.length/2,true);b.setUint32(12,size,true);b.setUint32(16,at,true);return new Blob([...parts,...dir,b],{type:'application/zip'})}}}
-const grab=async id=>{for(let n=0;n<3;n++){if(n)await new Promise(r=>setTimeout(r,1500*n));const b=await fetch(url(id)).then(r=>r.ok?r.blob():null).catch(()=>null)||await load(url(id)).then(i=>cut(i,[0,0,i.naturalWidth,i.naturalHeight],2000)).catch(()=>null);if(b?.size)return b}return null};
+const grab=async id=>{for(let n=0;n<3;n++){if(n)await new Promise(r=>setTimeout(r,1500*n));await window.__bereit?.(id);const b=await fetch(url(id)).then(r=>r.ok?r.blob():null).catch(()=>null)||await load(url(id)).then(i=>cut(i,[0,0,i.naturalWidth,i.naturalHeight],2000)).catch(()=>null);if(b?.size)return b}return null};
 function exporter(B,file,pick,after){const name=B.textContent;let packed=null;B.onclick=async()=>{const say2=t=>$('msg').textContent=t;B.disabled=true;say2('');
  try{if(!packed){const list=pick().map(c=>{const d={...c};delete d.views;delete d.autoAt;delete d.autoErr;return d}),ids=[...new Set(list.flatMap(c=>[c.thumb,...(c.photos||[])]).filter(Boolean))],z=zipper(),photos={};let miss=0,done=0;
    /* Zu dritt laden: schneller, ohne den Speicher des iPhones zu füllen */
