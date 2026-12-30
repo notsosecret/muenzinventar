@@ -105,12 +105,20 @@ const bring = async (file, note) => {
       if (bytes) await tx('photos', 'readwrite', t => {t.objectStore('photos').put({bytes, type: IMAGE.test(f.type) ? f.type : 'image/jpeg'}, run + id)}); else miss++;
     }
     const pic = id => id ? run + id : id;
+    /* Hier erfasste Münzen bleiben, bis sie bestimmt in der Datei zurückkommen */
+    const back = id => data.coins.some(c => c && (c.id === id || Array.isArray(c.from) && c.from.some(f => f === id || String(f).startsWith(id + '-'))));
+    const kept = [...store].map(([k, v]) => [k.slice(6), v]).filter(([id, v]) => v.here && !back(id));
+    const held = new Set(kept.flatMap(([, v]) => [v.thumb, ...(v.photos || []), ...Object.values(v.views || {})]).filter(Boolean));
+    if (!mine) for (const id of held) {
+      const b = await (await fetch(pics.get(id))).blob(), p = {bytes: await b.arrayBuffer(), type: b.type};
+      await tx('photos', 'readwrite', t => {t.objectStore('photos').put(p, id)});
+    }
     const coins = data.coins.filter(c => c && typeof c === 'object').map(({id, views, ...c}) => [String(id || crypto.randomUUID()), {...c, thumb: pic(c.thumb), photos: (Array.isArray(c.photos) ? c.photos : []).map(pic), sources: web(c.sources), prices: web(c.prices)}]);
     await tx(['coins', 'photos', 'meta'], 'readwrite', t => {
       t.objectStore('coins').clear();
-      for (const [k, v] of coins) t.objectStore('coins').put(v, k);
+      for (const [k, v] of [...coins, ...kept]) t.objectStore('coins').put(v, k);
       const p = t.objectStore('photos'), q = p.getAllKeys();
-      q.onsuccess = () => {for (const k of q.result) if (!k.startsWith(run)) p.delete(k)};
+      q.onsuccess = () => {for (const k of q.result) if (!k.startsWith(run) && !held.has(k)) p.delete(k)};
       t.objectStore('meta').put({at: Date.now(), exportedAt: data.exportedAt, miss}, 'import');
     });
   } catch (e) {
@@ -134,7 +142,7 @@ const keep = (k, v) => mine && k.startsWith('coins/') ? tx('coins', 'readwrite',
 const db = {
   collection: c => ({onSnapshot(f) {subs.push([c, f]); setTimeout(() => f(snap(c)))}}),
   doc: k => ({
-    set: async d => {await keep(k, d); store.set(k, {...d}); fire()},
+    set: async d => {const v = k.startsWith('coins/') && !store.has(k) ? {...d, here: true} : {...d}; await keep(k, v); store.set(k, v); fire()},
     update: async d => {const v = {...store.get(k), ...d}; await keep(k, v); store.set(k, v); fire()},
     delete: async () => {await keep(k, null); store.delete(k); fire()},
     acquire: async () => ({acquired: false}),
@@ -142,9 +150,8 @@ const db = {
 };
 const assets = {
   upload: async b => {
-    if (!mine) throw {code: 'unavailable'};
     const id = crypto.randomUUID(), p = {bytes: await b.arrayBuffer(), type: b.type};
-    await tx('photos', 'readwrite', t => {t.objectStore('photos').put(p, id)});
+    if (mine) try {await tx('photos', 'readwrite', t => {t.objectStore('photos').put(p, id)})} catch (e) {throw e?.name === 'QuotaExceededError' ? {code: 'quota_exceeded'} : e}
     show(id, p);
     return {id};
   },
@@ -165,7 +172,7 @@ addEventListener('DOMContentLoaded', async () => {
   const $ = i => document.getElementById(i), day = t => new Date(t).toLocaleDateString('de-DE');
   const say = t => {$('imnote').textContent = t};
   if (mine) {
-    $('imtext').textContent = `Deine importierte Sammlung${mine.exportedAt ? `, Stand ${day(mine.exportedAt)}` : ''}. Sie liegt nur in diesem Browser auf diesem Gerät und wird nirgends hochgeladen. Behalte die Exportdatei: Safari kann Daten löschen, wenn du die Seite länger als sieben Tage nicht öffnest. Fotoerkennung und Wertsuche laufen nur bei Claude.`;
+    $('imtext').textContent = `Deine importierte Sammlung${mine.exportedAt ? `, Stand ${day(mine.exportedAt)}` : ''}. Sie liegt nur in diesem Browser auf diesem Gerät und wird nirgends hochgeladen. Behalte die Exportdatei: Safari kann Daten löschen, wenn du die Seite länger als sieben Tage nicht öffnest. Neue Münzen kannst du hier fotografieren. Bestimmen und bewerten kann sie nur Claude.`;
     if (mine.miss) say(`${mine.miss} Fotos fehlten in der Datei.`);
     $('impick').textContent = 'Neue Datei importieren';
     $('imdel').hidden = false;

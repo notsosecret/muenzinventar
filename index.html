@@ -29,7 +29,7 @@ input[type=radio]{width:20px;min-height:20px;accent-color:var(--gold);flex:none}
 .cell .row{justify-content:center;margin-top:8px}.cell .row button{padding:8px 14px;font-size:15px;min-height:44px}.wait img{opacity:.45}
 .cell b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cell small{display:block;font-size:14px;color:var(--soft)}
 .cell .num{display:block;font-size:20px;margin-top:4px}
-#msg:not(:empty),#merged:not(:empty),.twin,#flips,#fails,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+#msg:not(:empty),#merged:not(:empty),.twin,#flips,#fails,#here,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
 #job{display:flex;gap:14px;align-items:center;justify-content:space-between}
 dialog{border:0;padding:0;width:min(640px,100%);max-width:100%;max-height:94%;margin:auto;border-radius:16px;background:var(--felt);color:var(--ink)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
@@ -47,7 +47,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--soft);cursor
 #snap{position:fixed;z-index:2;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:72px;height:72px;padding:0;border-radius:50%;background:var(--gold);color:var(--dark);border:0;box-shadow:0 6px 18px #1c0207;display:grid;place-items:center}#snap svg{width:36px;height:36px}footer.wrap{padding-bottom:112px}
 .twin .row{margin-top:10px}.note{position:relative}#merged .note+.note{margin-top:16px}#merged .note>span{padding-right:40px}#msg{padding-right:52px!important}#msg:empty+.x{display:none}button.x{background:none;color:var(--ink);opacity:1;position:absolute;top:-10px;right:-12px;width:46px;height:46px;min-height:0;padding:0;border:0;font-size:26px;line-height:1}#msg+.x{top:4px;right:4px}
 #flips>b{font-weight:600}.side{display:grid;grid-template-columns:56px 1fr;gap:10px 12px;margin-top:14px;align-items:center}.side img{width:56px;height:56px;border-radius:50%;object-fit:cover}.side p{grid-column:2}.side small{display:block;font-size:14px;color:var(--soft)}.side .row{grid-column:1/-1}#flips>.soft{margin-top:12px}
-#ret,#failt{display:block;padding-right:40px}#failc{color:var(--soft);font-size:14px}#re .row,#fails .row{margin-top:10px}#re .x,#fails .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#ret,#failt,#heret{display:block;padding-right:40px}#failc{color:var(--soft);font-size:14px}#re .row,#fails .row,#here .row{margin-top:10px}#re .x,#fails .x,#here .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 #also button{display:block;margin-top:8px;text-align:left}
 fieldset{border:0;margin:0;padding:0}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
@@ -63,13 +63,13 @@ nav{display:flex;gap:6px;margin-bottom:22px}nav a{display:grid;place-items:cente
 .line img,.line>span:first-child{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--pit);grid-row:span 4;align-self:start}
 .line b{font-weight:600}.line small{font-size:14px;color:var(--soft)}.line .two{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:15px}
 footer{color:var(--soft);font-size:14px}
-.demo{background:var(--pit);border-radius:10px;padding:14px 16px;margin:0 0 20px;display:grid;gap:12px}#imbox[hidden]{display:none}#imbox .x{top:4px;right:4px}#imtext{padding-right:36px}#imnote:empty{display:none}#imshow:not([hidden]){display:block;margin-top:14px}#flips,#snap,#shoot,#pick,#s0 .soft,#also button:first-child:last-child{display:none!important}
+.demo{background:var(--pit);border-radius:10px;padding:14px 16px;margin:0 0 20px;display:grid;gap:12px}#imbox[hidden]{display:none}#imbox .x{top:4px;right:4px}#imtext{padding-right:36px}#imnote:empty{display:none}#imshow:not([hidden]){display:block;margin-top:14px}#flips,#take,#also button:first-child:last-child{display:none!important}
 </style></head><body>
 <header><div class="wrap"><div><h1>Münzinventar</h1><p class="num" id="total">–</p><p id="range">Wird geladen …</p></div>
 <div class="row"><button class="main" id="add">Münzen hinzufügen</button><button id="zip" hidden>Mit Bildern exportieren</button><button id="csv" hidden>Als CSV</button></div></div></header>
 <main class="wrap">
 <div class="demo note" id="imbox"><button type="button" class="x" id="imx" aria-label="Hinweis schließen">×</button><p id="imtext"><b>Demo mit Beispieldaten.</b> Münzen und Werte sind erfunden, Änderungen verschwinden beim Neuladen. Fotoerkennung und Wertsuche laufen nur in Claude. Du hast eine Exportdatei aus deinem Münzinventar? Importiere sie hier, sie bleibt nur in deinem Browser.</p><p id="imnote" role="status"></p><div class="row"><button type="button" class="main" id="impick">Exportdatei importieren</button><button type="button" id="imdel" hidden>Sammlung entfernen</button></div><input id="imfile" type="file" accept=".zip,application/zip" hidden></div>
-<div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="twins"></div><div id="flips" hidden></div><input id="turn" type="file" accept="image/*" capture="environment" hidden>
+<div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="twins"></div><div id="flips" hidden></div><div id="here" class="note" hidden><span id="heret"></span><div class="row"><button class="main" id="hereb">Datei für Claude sichern</button></div><button id="herex" class="x" type="button" aria-label="Hinweis schließen">×</button></div><input id="turn" type="file" accept="image/*" capture="environment" hidden>
 <div id="job" hidden><span id="jobt" role="status"></span><button id="jobb"></button></div>
 <div id="fails" class="note" hidden><span id="failt" role="status"></span><small id="failc"></small><div class="row"><button class="main" id="failb">Noch einmal versuchen</button></div><button id="failx" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
 <div id="re" class="note" hidden><span id="ret"></span><div class="row"><button id="reall">Alle jetzt suchen</button></div><button id="rex" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
@@ -86,8 +86,8 @@ footer{color:var(--soft);font-size:14px}
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <p id="nm" role="status"></p>
 <div id="s0" class="sheet" style="padding:0"><div class="big"><button class="main" id="shoot">Kamera öffnen</button><button class="main" id="pick">Aus Fotos wählen</button></div>
-<p id="nq"></p><button id="manual">Ohne Foto eintragen</button>
-<p class="soft">Du kannst auch viele Fotos auf einmal wählen. Bestimmung und Wertsuche zählen zu deiner Claude-Nutzung.</p></div>
+<p id="nq"></p><button id="manual">Ohne Foto eintragen</button><button id="take">Datei von der GitHub-Seite</button><input id="takef" type="file" accept=".zip,application/zip" hidden>
+<p class="soft">Die Fotos bleiben in diesem Browser. Bestimmen und bewerten kann sie nur Claude, dafür sicherst du danach eine Datei.</p></div>
 <div id="s1" class="sheet" style="padding:0" hidden><div class="pics" id="pre"></div>
 <fieldset class="seg" aria-label="Was ist auf den Fotos?"><label><input type="radio" name="kind" id="k1" checked><span>Eine Münze</span></label><label id="l3"><input type="radio" name="kind" id="k3"><span>Je Foto eine Münze</span></label><label><input type="radio" name="kind" id="k2"><span>Mehrere Münzen</span></label></fieldset>
 <details id="more"><summary>Notiz, zum Beispiel Gewicht oder Herkunft</summary><textarea id="hint" rows="2" aria-label="Notiz" placeholder="Silber, 25 g, vom Opa geerbt"></textarea></details></div>
@@ -115,7 +115,7 @@ const words=c=>new Set((low(c.title).match(/[a-zäöüß]{3,}/g)||[]).filter(w=>
 const motif=(a,b)=>{const x=words(a),y=words(b),n=[...x].filter(w=>y.has(w)).length;return x.size&&y.size?n/Math.min(x.size,y.size):0};
 const proof=c=>/\bpp\b|proof|polierte/i.test(c.grade||'');
 /* Gleiche Münze nach den Angaben: Fehlt bei beiden das Jahr, zählt das als gleich */
-const alike=(a,b)=>low(a.year)===low(b.year)&&nominal(a,b)&&land(a,b)&&motif(a,b)>=.6&&proof(a)===proof(b)&&!(letter(a)&&letter(b)&&letter(a)!==letter(b));
+const alike=(a,b)=>a.title!==NEU&&b.title!==NEU&&low(a.year)===low(b.year)&&nominal(a,b)&&land(a,b)&&motif(a,b)>=.6&&proof(a)===proof(b)&&!(letter(a)&&letter(b)&&letter(a)!==letter(b));
 const joined=(a,b)=>({quantity:qty(a)+qty(b),photos:[...new Set([...(a.photos||[]),...(b.photos||[])])],views:{...b.views,...a.views},note:[...new Set([a.note,b.note].filter(Boolean))].join('\n'),paid:a.paid==null&&b.paid==null?null:(a.paid||0)+(b.paid||0)});
 const local=(id,d)=>{coins=coins.map(c=>c.id===id?{...c,...d}:c)};
 const url=id=>window.__bild(id)||id;
@@ -132,7 +132,7 @@ function shot(c,p,i){const st=el('span',{className:'st',textContent:'Foto lädt 
 async function shrink(id,p,im){if(!assets||!db||made1.has(p))return;made1.add(p);try{const v=(await assets.upload(await cut(im,[0,0,im.naturalWidth,im.naturalHeight],800))).id,c=coins.find(x=>x.id===id);
  if(!c){assets.delete(v).catch(()=>{});return}const u={views:{...c.views,[p]:v}};await db.doc('coins/'+id).update(u);local(id,u)}catch{}}
 const pending=()=>coins.filter(c=>!c.valuedAt&&own(c)==null&&c.title);
-const ERR={not_granted:'Claude ist für diese Seite nicht freigegeben. Lade die Seite neu und erlaube den Zugriff, wenn du gefragt wirst.',sampling_disabled:'Claude ist für dieses Konto hier nicht verfügbar.',rate_limited:'Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal.',session_expired:'Bitte melde dich neu bei Claude an.',image_rejected:'Ein Foto konnte nicht gelesen werden. Nimm bitte ein anderes.',images_unavailable:'In der Demo ist die Fotoerkennung ausgeschaltet. Du kannst Münzen ohne Foto eintragen.',refused:'Claude hat diese Anfrage abgelehnt. Versuch es mit einem anderen Foto.',quota_exceeded:'Der Speicher dieser Seite ist voll.'};
+const ERR={not_granted:'Claude ist für diese Seite nicht freigegeben. Lade die Seite neu und erlaube den Zugriff, wenn du gefragt wirst.',sampling_disabled:'Claude ist für dieses Konto hier nicht verfügbar.',rate_limited:'Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal.',session_expired:'Bitte melde dich neu bei Claude an.',image_rejected:'Ein Foto konnte nicht gelesen werden. Nimm bitte ein anderes.',images_unavailable:'',refused:'Claude hat diese Anfrage abgelehnt. Versuch es mit einem anderen Foto.',quota_exceeded:'Der Speicher dieser Seite ist voll.'};
 const say=e=>ERR[e?.code]||'Das hat nicht geklappt. Bitte versuch es noch einmal.';
 
 const tiles=new Map;
@@ -152,7 +152,7 @@ function draw(){
  t.unshift(...[...jobs.values()].sort((a,b)=>b.createdAt-a.createdAt).map(jobTile));
  if(loaded&&!coins.length&&!jobs.size)for(let i=0;i<8;i++){const p=el('span',{className:'pit'});if(!i&&db){p.append(el('span',{textContent:'+'}));const b=el('button',{className:'cell',type:'button'},p,el('b',{textContent:'Erste Münze'}));b.onclick=openNew;t.push(b)}else t.push(el('div',{className:'cell',ariaHidden:'true'},p))}
  if(coins.length&&!list.length)t.push(el('p',{textContent:'Keine Münze passt zu dieser Suche.'}));
- if(t.length!==$('tray').children.length||t.some((x,i)=>x!==$('tray').children[i]))$('tray').replaceChildren(...t);jobDraw();twinsDraw();flipDraw();
+ if(t.length!==$('tray').children.length||t.some((x,i)=>x!==$('tray').children[i]))$('tray').replaceChildren(...t);jobDraw();twinsDraw();flipDraw();hereDraw();
  const w=[...jobs.values()].filter(j=>!j.err).length;$('nq').textContent=w?`${w===1?'Ein Scan ist':w+' Scans sind'} noch in Arbeit.`:''}
 /* Metallwert und Sammlerwert */
 const PLATED=/vergoldet|versilbert|plattiert|nordi/i;
@@ -349,6 +349,8 @@ function square(img,b){const W=img.naturalWidth,H=img.naturalHeight;let v=Array.
  if(v.length!==4||!v.every(n=>n>=0&&n<=1)||v[2]<.02||v[3]<.02)v=[0,0,1,1];
  const full=v[2]===1&&v[3]===1,s=Math.min(W,H,full?1/0:Math.max(v[2]*W,v[3]*H)*1.08),cx=(v[0]+v[2]/2)*W,cy=(v[1]+v[3]/2)*H;
  return[Math.min(Math.max(0,cx-s/2),W-s),Math.min(Math.max(0,cy-s/2),H-s),s,s]}
+/* solo: die Fassung ohne Claude auf GitHub Pages. Dort wird ein Foto gleich zu einem Eintrag, bestimmt wird es später bei Claude */
+const solo=!!window.__bild,NEU='Noch nicht bestimmt';
 let src='file',touched=false,aiOff=false,isUp;const up=new Promise(ok=>isUp=ok);
 function openNew(){$('nm').textContent='';pre();$('new').showModal()}
 $('add').onclick=openNew;$('nx').onclick=()=>$('new').close();const ask=k=>{src=k;$(k).click()};$('pick').onclick=()=>ask('file');$('shoot').onclick=$('snap').onclick=()=>ask('cam');
@@ -362,15 +364,17 @@ function pre(){const n=files.length;$('s0').hidden=n>0;$('s1').hidden=$('s2').hi
  const add=el('button',{type:'button',className:'plus',textContent:n===1?'Rückseite dazu':'Foto dazu'});add.onclick=()=>ask(src);
  $('pre').replaceChildren(...files.map((f,i)=>{const b=el('button',{type:'button',ariaLabel:`Foto ${i+1} entfernen`},el('span',{textContent:'×'}));b.onclick=()=>{URL.revokeObjectURL(f.src);files.splice(i,1);pre()};return el('div',{className:'ph'},el('img',{src:f.src,alt:`Foto ${i+1}`}),b)}),add);
  const over=!$('k3').checked&&n>perCall();if(n&&over)$('nm').textContent=`Für diese Auswahl gehen höchstens ${perCall()} Fotos auf einmal. Wähle „Je Foto eine Münze“ oder entferne Fotos.`;else if(/^Für diese/.test($('nm').textContent))$('nm').textContent='';
- $('go').disabled=$('next').disabled=!n||over||aiOff}
+ $('go').disabled=$('next').disabled=!n||over||aiOff&&!solo}
 /* Muss ohne Warten laufen, sonst darf „Weiter“ die Kamera nicht gleich wieder öffnen */
 function submit(){const t=Date.now(),hint=$('hint').value.trim(),one=!$('k2').checked,sets=$('k3').checked?files.map(f=>[f]):[files];
  const js=sets.map((g,i)=>({id:crypto.randomUUID(),createdAt:t+i,one,hint,blobs:g.map(f=>f.blob),state:'up'}));for(const j of js)jobs.set(j.id,j);
  for(const f of files)URL.revokeObjectURL(f.src);files=[];touched=touched&&$('k2').checked;$('hint').value='';$('more').open=false;paused=false;$('nm').textContent='';pre();$('new').scrollTop=0;draw();
  (async()=>{for(const j of js)if(jobs.has(j.id))await send(j)})()}
 $('go').onclick=()=>{submit();$('new').close()};$('next').onclick=()=>{submit();$('new').close();ask(src)};
+async function plain(j){const i=await load(j.blobs[0]),thumb=(await assets.upload(await cut(i,square(i),360))).id,photos=[];URL.revokeObjectURL(i.src);for(const b of j.blobs)photos.push((await assets.upload(b)).id);
+ await db.doc('coins/'+j.id).set({title:NEU,quantity:1,note:j.hint,photos,thumb,createdAt:j.createdAt,...(j.one?{}:{many:true})});await drop(j)}
 /* Scan sichern: danach übersteht er auch ein Schließen der Seite */
-async function send(j){j.state='up';draw();await up;try{if(!db||!assets)throw{code:'unavailable'};j.ids||=[];for(let i=j.ids.length;i<j.blobs.length;i++)j.ids.push((await assets.upload(j.blobs[i])).id);
+async function send(j){j.state='up';draw();await up;try{if(!db||!assets)throw{code:'unavailable'};if(solo)return await plain(j);j.ids||=[];for(let i=j.ids.length;i<j.blobs.length;i++)j.ids.push((await assets.upload(j.blobs[i])).id);
   await db.doc('scans/'+j.id).set({createdAt:j.createdAt,one:j.one,hint:j.hint,photos:j.ids,err:'',...(j.side?{side:j.side}:{})});j.photos=j.ids;j.saved=true;j.state='wait'}catch(e){j.err=say(e)}draw();kick()}
 async function drop(j,files){jobs.delete(j.id);gone.add(j.id);if(j.prev?.startsWith('blob:'))URL.revokeObjectURL(j.prev);draw();
  if(j.saved)await db.doc('scans/'+j.id).delete().catch(()=>{});
@@ -475,6 +479,26 @@ Antworte nur mit JSON: {"shows":"other","title":null,"country":null,"denominatio
  for(const q of['title','country','denomination','year','mint','metal','grade']){const v=S(k?.[q]);if(v&&low(v)!==low(now[q])){u[q]=v;neuW=true}}
  for(const q of['weight','fineness']){const v=num(k?.[q]);if(v&&v!==now[q]){u[q]=v;neuW=true}}
  await db.doc('coins/'+now.id).update(u);local(now.id,u);if(neuW&&own(now)==null)valueAll([now.id]);return false}
+/* Nur im Browser erfasste Münzen: als Datei zu Claude bringen und dort bestimmen lassen */
+let hereOff='';try{hereOff=localStorage.getItem('muenz-hier')||''}catch{}
+const hereKey=()=>coins.filter(c=>c.here).map(c=>c.id).sort().join();
+function hereDraw(){if(!solo)return;const n=coins.filter(c=>c.here).length;$('here').hidden=!n||!downloads||hereOff===hereKey();
+ $('heret').textContent=`${n===1?'Eine Münze ist':n+' Münzen sind'} neu und nur in diesem Browser gespeichert. Bestimmen und bewerten kann sie Claude: Sichere die Datei und wähle sie im Münzinventar bei Claude unter „Münzen hinzufügen“, „Datei von der GitHub-Seite“.`}
+$('herex').onclick=()=>{hereOff=hereKey();try{localStorage.setItem('muenz-hier',hereOff)}catch{}hereDraw()};
+async function unpack(file){const v=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer()),t=await v(Math.max(0,file.size-66000),file.size),out=new Map;let e=t.byteLength-22;while(e>=0&&t.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+ const at=t.getUint32(e+16,true),d=await v(at,at+t.getUint32(e+12,true));for(let i=0,p=0;i<t.getUint16(e+10,true);i++){const n=d.getUint16(p+28,true),off=d.getUint32(p+42,true),size=d.getUint32(p+20,true);if(d.getUint16(p+10,true))throw 0;
+  out.set(new TextDecoder().decode(new Uint8Array(d.buffer,p+46,n)),async type=>{const h=await v(off,off+30),a=off+30+h.getUint16(26,true)+h.getUint16(28,true);return file.slice(a,a+size,type)});p+=46+n+d.getUint16(p+30,true)+d.getUint16(p+32,true)}return out}
+const known=id=>jobs.has(id)||coins.some(x=>x.id===id||x.from?.some(f=>f===id||f.startsWith(id+'-')));
+$('take').onclick=()=>$('takef').click();
+$('takef').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const T=t=>$('nm').textContent=t;$('take').disabled=true;T('Datei wird gelesen …');
+ try{const z=await unpack(f),data=JSON.parse(await(await z.get('muenzen.json')()).text()),list=(data.coins||[]).filter(c=>c?.here&&/^[\w-]{8,80}$/.test(c.id)),neu=list.filter(c=>!known(c.id)),js=[];
+  if(!neu.length){T(list.length?'Diese Münzen hast du schon übernommen.':'In dieser Datei sind keine Münzen, die du auf der GitHub-Seite neu erfasst hast.');$('take').disabled=false;return}
+  for(const c of neu){const blobs=[];for(const p of Array.isArray(c.photos)?c.photos:[]){const g=z.get(data.photos?.[p]?.file);if(g)blobs.push(await g(/^image\/(png|webp)$/.test(data.photos[p].type)?data.photos[p].type:'image/jpeg'))}
+   const t=num(c.createdAt)||Date.now();
+   if(blobs.length){const hint=[c.note,...F.filter(([k])=>k!=='note'&&c[k]!=null&&c[k]!==''&&c[k]!==NEU&&!(k==='quantity'&&c[k]===1)).map(([k,l])=>`${l}: ${show(k,c[k])}`)].filter(Boolean).join('\n').slice(0,2000),j={id:c.id,createdAt:t,one:!c.many,hint,blobs,state:'up'};js.push(j);jobs.set(j.id,j)}
+   else{const d={createdAt:t,from:[c.id]};for(const[k,,,n]of F)if(c[k]!=null)d[k]=n?num(c[k]):S(c[k],2000);await db.doc('coins/'+c.id).set(d)}}
+  T('');paused=false;$('new').close();$('msg').textContent=`${neu.length===1?'Eine Münze':neu.length+' Münzen'} von der GitHub-Seite übernommen.${js.length?' Claude bestimmt jetzt die Fotos.':''}`;draw();for(const j of js)if(jobs.has(j.id))await send(j)}
+ catch{T('Die Datei konnte nicht gelesen werden. Wähle die ZIP-Datei von der GitHub-Seite, ohne sie vorher zu entpacken.')}$('take').disabled=false};
 $('manual').onclick=()=>{$('new').close();openCoin({quantity:1})};
 
 /* Einzelne Münze */
@@ -524,18 +548,19 @@ function zipper(){const parts=[],dir=[],T=new TextEncoder,D=new Date,day=(D.getF
  return{async add(name,blob){const n=T.encode(name),c=crc(new Uint8Array(await blob.arrayBuffer()));parts.push(head(0x04034b50,n.length,c,blob.size),n,blob);dir.push(head(0x02014b50,n.length,c,blob.size,at),n);at+=30+n.length+blob.size},
   end(){const size=dir.reduce((s,x)=>s+x.byteLength,0),b=new DataView(new ArrayBuffer(22));b.setUint32(0,0x06054b50,true);b.setUint16(8,dir.length/2,true);b.setUint16(10,dir.length/2,true);b.setUint32(12,size,true);b.setUint32(16,at,true);return new Blob([...parts,...dir,b],{type:'application/zip'})}}}
 const grab=async id=>{for(let n=0;n<3;n++){if(n)await new Promise(r=>setTimeout(r,1500*n));const b=await fetch(url(id)).then(r=>r.ok?r.blob():null).catch(()=>null)||await load(url(id)).then(i=>cut(i,[0,0,i.naturalWidth,i.naturalHeight],2000)).catch(()=>null);if(b?.size)return b}return null};
-let packed=null;
-$('zip').onclick=async()=>{const B=$('zip'),name='Mit Bildern exportieren',say2=t=>$('msg').textContent=t;B.disabled=true;say2('');
- try{if(!packed){const list=coins.map(c=>{const d={...c};delete d.views;delete d.autoAt;delete d.autoErr;return d}),ids=[...new Set(list.flatMap(c=>[c.thumb,...(c.photos||[])]).filter(Boolean))],z=zipper(),photos={};let miss=0,done=0;
+function exporter(B,file,pick,after){const name=B.textContent;let packed=null;B.onclick=async()=>{const say2=t=>$('msg').textContent=t;B.disabled=true;say2('');
+ try{if(!packed){const list=pick().map(c=>{const d={...c};delete d.views;delete d.autoAt;delete d.autoErr;return d}),ids=[...new Set(list.flatMap(c=>[c.thumb,...(c.photos||[])]).filter(Boolean))],z=zipper(),photos={};let miss=0,done=0;
    /* Zu dritt laden: schneller, ohne den Speicher des iPhones zu füllen */
    const got=new Map,queue=ids.map((id,i)=>[id,i]);await Promise.all([1,2,3].map(async()=>{let x;while(x=queue.shift()){got.set(x[1],await grab(x[0]));B.textContent=`Foto ${++done} von ${ids.length} …`}}));
    for(const[i,id]of ids.entries()){const b=got.get(i);got.delete(i);if(!b){miss++;continue}const t=b.type||'image/jpeg',f=`fotos/${String(i+1).padStart(3,'0')}.${{'image/png':'png','image/webp':'webp','image/svg+xml':'svg'}[t]||'jpg'}`;await z.add(f,b);photos[id]={file:f,type:t}}
    await z.add('muenzen.json',new Blob([JSON.stringify({format:'muenzinventar',version:1,exportedAt:Date.now(),coins:list,photos})]));packed={blob:z.end(),miss}}
-  B.textContent='Datei wird übergeben …';const mb=dec(packed.blob.size/1048576,0);
-  await downloads.save({filename:`Muenzinventar-${new Date().toISOString().slice(0,10)}.zip`,data:packed.blob});
-  say2(`Export gesichert, ${mb} MB.${packed.miss?` ${packed.miss===1?'Ein Foto konnte':packed.miss+' Fotos konnten'} nicht geladen werden und ${packed.miss===1?'fehlt':'fehlen'} darin.`:''} Lass die Datei als ZIP, zum Importieren wird sie nicht entpackt.`);packed=null;B.textContent=name}
+  B.textContent='Datei wird übergeben …';const mb=dec(Math.max(1,packed.blob.size/1048576),0);
+  await downloads.save({filename:`${file}-${new Date().toISOString().slice(0,10)}.zip`,data:packed.blob});
+  say2(`Export gesichert, ${mb} MB.${packed.miss?` ${packed.miss===1?'Ein Foto konnte':packed.miss+' Fotos konnten'} nicht geladen werden und ${packed.miss===1?'fehlt':'fehlen'} darin.`:''} ${after}`);packed=null;B.textContent=name}
  catch(e){B.textContent=packed?'Datei sichern':name;if(e?.code!=='declined')say2(packed?'Die Datei ist fertig, konnte aber nicht gesichert werden. Tippe auf „Datei sichern“. Klappt es wieder nicht, öffne die Seite in Safari statt in der App.':'Der Export hat nicht geklappt. Bitte versuch es noch einmal.')}
- B.disabled=false};
+ B.disabled=false}}
+exporter($('zip'),'Muenzinventar',()=>coins,'Lass die Datei als ZIP, zum Importieren wird sie nicht entpackt.');
+exporter($('hereb'),'Neue-Muenzen',()=>coins.filter(c=>c.here),'Wähle sie im Münzinventar bei Claude unter „Münzen hinzufügen“, „Datei von der GitHub-Seite“. Entpacke sie nicht.');
 
 /* Eingaben überstehen eine neue Seitenversion */
 const hot=window.claude?.hot;let back=null;
