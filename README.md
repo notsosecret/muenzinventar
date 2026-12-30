@@ -11,6 +11,7 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Points out when the side with the year or mint mark is missing
 - Shows every thumbnail upright; the angle comes from the scan and can be corrected by hand
 - Shows a price range per coin, with the prices behind it
+- Flags coins that could be a much more valuable variant, says which feature to check and links the source; the value only changes once the feature is confirmed
 - Splits the total into metal value and collector value
 - CSV export, and a ZIP export with all photos
 - The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded
