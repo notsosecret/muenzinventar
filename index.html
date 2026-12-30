@@ -3,6 +3,7 @@
 <title>Münzinventar</title>
 <meta name="claude:search" content="Ein Münzinventar auf Deutsch, gestaltet als weinrotes Münztableau mit runden Fächern. Man fügt nacheinander Fotos von Münzen hinzu, Claude bestimmt sie im Hintergrund und sucht im Web eine Wertspanne in Euro mit Quellen. Eine zweite Ansicht teilt den Wert in Metallwert und Sammlerwert auf. Mit Gesamtwert, Suche, Sortierung, Bearbeitung und CSV-Export. Auch: Münzkatalog, Sammlungsverwaltung, Coin Tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' blob: data: https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--felt:#5c1020;--deep:#430a16;--pit:#33060f;--ink:#fff4ec;--soft:#e9c3bd;--line:#8a3343;--silver:#eceae6;--dark:#2a0a10;--gold:#f0c869}
@@ -64,12 +65,13 @@ nav{display:flex;gap:6px;margin-bottom:22px}nav a{display:grid;place-items:cente
 .line img,.line>span:first-child{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--pit);grid-row:span 4;align-self:start}
 .line b{font-weight:600}.line small{font-size:14px;color:var(--soft)}.line .two{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:15px}
 footer{color:var(--soft);font-size:14px}
-.demo{background:var(--pit);border-radius:10px;padding:14px 16px;margin:0 0 20px;display:grid;gap:12px}#imbox[hidden]{display:none}#imbox .x{top:4px;right:4px}#imtext{padding-right:36px}#imnote:empty{display:none}#imshow:not([hidden]){display:block;margin-top:14px}#flips,#take{display:none!important}
+.demo{background:var(--pit);border-radius:10px;padding:14px 16px;margin:0 0 20px;display:grid;gap:12px}#imbox[hidden],#kibox[hidden]{display:none}#kibox .x{top:4px;right:4px}#kitext{padding-right:36px}#kimsg:empty{display:none}#kibox ol{margin:0 0 12px;padding-left:22px;display:grid;gap:6px}#kibox a{color:inherit;padding:0;text-decoration:underline}#kibox input{width:100%;box-sizing:border-box;font-size:16px}#kishow{display:block;margin-top:14px}#imbox .x{top:4px;right:4px}#imtext{padding-right:36px}#imnote:empty{display:none}#imshow:not([hidden]){display:block;margin-top:14px}#flips,#take{display:none!important}
 </style></head><body>
 <header><div class="wrap"><div><h1>Münzinventar</h1><p class="num" id="total">–</p><p id="range">Wird geladen …</p></div>
 <div class="row"><button class="main" id="add">Münzen hinzufügen</button><button id="imtop">Importieren</button><button id="zip" hidden>Mit Bildern exportieren</button><button id="csv" hidden>Als CSV</button></div></div></header>
 <main class="wrap">
 <div class="demo note" id="imbox"><button type="button" class="x" id="imx" aria-label="Hinweis schließen">×</button><p id="imtext"><b>Demo mit Beispieldaten.</b> Münzen und Werte sind erfunden, Änderungen verschwinden beim Neuladen. Fotoerkennung und Wertsuche laufen nur in Claude. Du hast eine Exportdatei aus deinem Münzinventar? Importiere sie hier, sie bleibt nur in deinem Browser.</p><p id="imnote" role="status"></p><div class="row"><button type="button" class="main" id="impick">Exportdatei importieren</button><button type="button" id="imdel" hidden>Sammlung entfernen</button></div><input id="imfile" type="file" accept=".zip,application/zip" hidden></div>
+<form class="demo note" id="kibox" hidden><button type="button" class="x" id="kix" aria-label="Schließen">×</button><p id="kitext"></p><div id="kineu"><ol><li>In der <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a> anmelden und unter „Billing“ Guthaben aufladen. Setze dort am besten auch ein Ausgabenlimit.</li><li>Unter „API keys“ einen eigenen Schlüssel nur für diese Seite anlegen und kopieren.</li><li>Hier einfügen.</li></ol><label for="kikey">API-Schlüssel</label><input id="kikey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></div><p id="kimsg" role="status"></p><div class="row"><button class="main" id="kigo">Prüfen und speichern</button><button type="button" id="kidel" hidden>Zugang entfernen</button></div></form>
 <div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="again"></div><div id="twins"></div><div id="flips" hidden></div><div id="here" class="note" hidden><span id="heret"></span><div class="row"><button class="main" id="hereb">Datei für Claude sichern</button></div><button id="herex" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="asks" class="note" hidden><span id="askt" role="status"></span><div class="row"><button id="askb" class="main">Ansehen</button></div><button id="askx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="vars" class="note" hidden><span id="vart"></span><div class="row"><button id="varb"></button></div><button id="varx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><input id="turn" type="file" accept="image/*" hidden><input id="label" type="file" accept="image/*" hidden>
 <div id="job" hidden><span id="jobt" role="status"></span><button id="jobb"></button></div>
 <div id="fails" class="note" hidden><span id="failt" role="status"></span><small id="failc"></small><div class="row"><button class="main" id="failb">Noch einmal versuchen</button></div><button id="failx" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
@@ -88,7 +90,7 @@ footer{color:var(--soft);font-size:14px}
 <p id="nm" role="status"></p>
 <div id="s0" class="sheet" style="padding:0"><div class="big"><button class="main" id="shoot">Kamera öffnen</button><button class="main" id="pick">Aus Fotos wählen</button></div>
 <p id="nq"></p><button id="manual">Ohne Foto eintragen</button><button id="take">Datei von der GitHub-Seite</button><input id="takef" type="file" accept=".zip,application/zip" hidden>
-<p class="soft">Die Fotos bleiben in diesem Browser. Bestimmen und bewerten kann sie nur Claude, dafür sicherst du danach eine Datei.</p></div>
+<p class="soft"><span id="kinote">Die Fotos bleiben in diesem Browser. Bestimmen und bewerten kann sie nur Claude: Richte dafür unten auf der Seite den Claude-Zugang ein, oder sichere danach eine Datei.</span></p></div>
 <div id="s1" class="sheet" style="padding:0" hidden><div class="pics" id="pre"></div>
 <fieldset class="seg" aria-label="Was ist auf den Fotos?"><label><input type="radio" name="kind" id="k1" checked><span>Eine Münze</span></label><label id="l3"><input type="radio" name="kind" id="k3"><span>Mehrere Münzen einzeln</span></label><label><input type="radio" name="kind" id="k2"><span>Mehrere auf einem Foto</span></label></fieldset>
 <p id="k3t" class="soft" hidden></p><details id="more"><summary>Notiz, zum Beispiel Gewicht oder Herkunft</summary><textarea id="hint" rows="2" aria-label="Notiz" placeholder="Silber, 25 g, vom Opa geerbt"></textarea></details></div>
@@ -97,7 +99,8 @@ footer{color:var(--soft);font-size:14px}
 <dialog id="det" aria-labelledby="dt"><form class="sheet" id="form"><div class="top"><h2 id="dt"></h2><button type="button" id="dx">Schließen</button></div>
 <div class="pics" id="dp"></div><div id="rot" hidden><span class="pit"></span><div><p>Vorschaubild drehen</p><div class="row"><button type="button" data-d="-90" aria-label="90 Grad nach links">↺ 90°</button><button type="button" data-d="90" aria-label="90 Grad nach rechts">↻ 90°</button><button type="button" data-d="-5" aria-label="5 Grad nach links">↺ 5°</button><button type="button" data-d="5" aria-label="5 Grad nach rechts">↻ 5°</button></div></div></div><div id="also" hidden></div><div id="val"></div><div class="f" id="fields"></div><p id="dm" role="status"></p>
 <div class="foot"><button class="main" id="save">Speichern</button><button type="button" id="del">Löschen</button></div></form></dialog>
-<script src="demo.js?v=3e8bb7c6"></script>
+<script>window.__kijs='./claude.js?v=ded602a5'</script>
+<script src="demo.js?v=47852278"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
@@ -135,7 +138,7 @@ function shot(c,p,i){const st=el('span',{className:'st',textContent:'Foto lädt 
 async function shrink(id,p,im){if(!assets||!db||made1.has(p)||Math.max(im.naturalWidth,im.naturalHeight)<=900)return;made1.add(p);try{const v=(await assets.upload(await cut(im,[0,0,im.naturalWidth,im.naturalHeight],800))).id,c=coins.find(x=>x.id===id);
  if(!c){assets.delete(v).catch(()=>{});return}const u={views:{...c.views,[p]:v}};await db.doc('coins/'+id).update(u);local(id,u)}catch{}}
 const pending=()=>coins.filter(c=>!c.valuedAt&&own(c)==null&&c.title);
-const ERR={not_granted:'Claude ist für diese Seite nicht freigegeben. Lade die Seite neu und erlaube den Zugriff, wenn du gefragt wirst.',sampling_disabled:'Claude ist für dieses Konto hier nicht verfügbar.',rate_limited:'Dein Claude-Limit ist gerade erreicht. Versuch es später noch einmal.',session_expired:'Bitte melde dich neu bei Claude an.',image_rejected:'Ein Foto konnte nicht gelesen werden. Nimm bitte ein anderes.',images_unavailable:'',refused:'Claude hat diese Anfrage abgelehnt. Versuch es mit einem anderen Foto.',quota_exceeded:'Der Speicher dieser Seite ist voll.'};
+const ERR={not_granted:'Dein API-Schlüssel wird nicht angenommen. Trage ihn unten unter „Claude-Zugang“ neu ein.',sampling_disabled:'Dein API-Guthaben ist aufgebraucht oder dein Ausgabenlimit erreicht. Beides änderst du in der Claude Console unter „Billing“.',upstream_error:'Die Verbindung zu Claude ist abgebrochen. Versuch es noch einmal und lass die Seite dabei geöffnet.',rate_limited:'Claude nimmt gerade nicht mehr Anfragen an. Versuch es in ein paar Minuten noch einmal.',session_expired:'Bitte melde dich neu bei Claude an.',image_rejected:'Ein Foto konnte nicht gelesen werden. Nimm bitte ein anderes.',images_unavailable:'',refused:'Claude hat diese Anfrage abgelehnt. Versuch es mit einem anderen Foto.',quota_exceeded:'Der Speicher dieser Seite ist voll.'};
 const say=e=>ERR[e?.code]||'Das hat nicht geklappt. Bitte versuch es noch einmal.';
 
 const tiles=new Map;
@@ -265,10 +268,10 @@ const shallow=()=>coins.filter(c=>c.valuedAt&&!c.deep&&own(c)==null).sort((a,b)=
 const twinOf=c=>coins.some(x=>x.id!==c.id&&x.valuedAt&&alike(x,c));
 const dueList=()=>[...pending().filter(c=>!twinOf(c)),...shallow().filter(c=>(mid(c)??0)*qty(c)>=5)];
 const nextAuto=()=>dueList().find(c=>!failed.has(c.id)&&!(c.autoAt>Date.now()-(c.autoErr?216e5:36e4)));
-function auto(){if(busy||!sample||!fresh||!lim?.webSearch||document.hidden||Date.now()<autoWait||[...jobs.values()].some(j=>j.state==='run'))return;const c=nextAuto();if(c)valueAll([c.id],true)}
+function auto(){if(window.__ki||busy||!sample||!fresh||!lim?.webSearch||document.hidden||Date.now()<autoWait||[...jobs.values()].some(j=>j.state==='run'))return;const c=nextAuto();if(c)valueAll([c.id],true)}
 setInterval(auto,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(auto,1500)});
 function reDraw(){const n=dueList().length;$('re').hidden=reOff||busy||!n||!lim?.webSearch;const t=Date.now()<autoWait?`Die automatische Suche pausiert bis ${new Date(autoWait).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`:'Die Suche läuft von selbst, solange die Seite offen ist, eine Münze nach der anderen.';
- $('ret').textContent=`${n===1?'Eine Münze wartet':n+' Münzen warten'} auf eine genaue Wertsuche. ${t}`;$('reall').textContent=n===1?'Jetzt suchen':`Alle ${n} jetzt suchen`}
+ $('ret').textContent=`${n===1?'Eine Münze wartet':n+' Münzen warten'} auf eine genaue Wertsuche. ${window.__ki?'Jede Suche kostet API-Guthaben, deshalb startet sie hier nur, wenn du tippst.':t}`;$('reall').textContent=n===1?'Jetzt suchen':`Alle ${n} jetzt suchen`}
 $('reall').onclick=()=>{hold(0);valueAll(dueList().map(c=>c.id))};
 $('rex').onclick=()=>{reOff=true;try{localStorage.setItem('muenz-re2','1')}catch{}reDraw()};
 function jobDraw(txt){reDraw();const p=lim?.webSearch?0:pending().length;if(busy){$('job').hidden=false;if(txt)$('jobt').textContent=txt;$('jobb').textContent='Anhalten';return}
@@ -399,7 +402,7 @@ function square(img,b){const W=img.naturalWidth,H=img.naturalHeight;let v=Array.
  const full=v[2]===1&&v[3]===1,s=Math.min(W,H,full?1/0:Math.max(v[2]*W,v[3]*H)*1.08),cx=(v[0]+v[2]/2)*W,cy=(v[1]+v[3]/2)*H;
  return[Math.min(Math.max(0,cx-s/2),W-s),Math.min(Math.max(0,cy-s/2),H-s),s,s]}
 /* solo: die Fassung ohne Claude auf GitHub Pages. Dort wird ein Foto gleich zu einem Eintrag, bestimmt wird es später bei Claude */
-const solo=!!window.__bild,NEU='Noch nicht bestimmt';
+const solo=!!window.__bild&&!window.__ki,NEU='Noch nicht bestimmt';
 let src='file',touched=false,aiOff=false,isUp;const up=new Promise(ok=>isUp=ok);
 function openNew(){$('nm').textContent='';pre();enter();$('new').showModal()}
 $('add').onclick=openNew;$('nx').onclick=()=>$('new').close();let tagNext=false;const ask=(k,tag=false)=>{src=k;tagNext=tag;$(k).click()};$('pick').onclick=()=>ask('file');$('shoot').onclick=$('snap').onclick=()=>ask('cam');
