@@ -29,7 +29,7 @@ input[type=radio]{width:20px;min-height:20px;accent-color:var(--gold);flex:none}
 .cell .row{justify-content:center;margin-top:8px}.cell .row button{padding:8px 14px;font-size:15px;min-height:44px}.wait img{opacity:.45}
 .cell b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cell small{display:block;font-size:14px;color:var(--soft)}
 .cell .num{display:block;font-size:20px;margin-top:4px}
-#msg:not(:empty),#merged:not(:empty),.twin,#flips,#fails,#here,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+#msg:not(:empty),#merged:not(:empty),.twin,#flips,#fails,#here,#vars,#re,#job{background:var(--pit);border-radius:10px;padding:14px 16px;margin-bottom:20px}
 #job{display:flex;gap:14px;align-items:center;justify-content:space-between}
 dialog{border:0;padding:0;width:min(640px,100%);max-width:100%;max-height:94%;margin:auto;border-radius:16px;background:var(--felt);color:var(--ink)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
@@ -47,13 +47,13 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--soft);cursor
 #snap{position:fixed;z-index:2;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:72px;height:72px;padding:0;border-radius:50%;background:var(--gold);color:var(--dark);border:0;box-shadow:0 6px 18px #1c0207;display:grid;place-items:center}#snap svg{width:36px;height:36px}footer.wrap{padding-bottom:112px}
 .twin .row{margin-top:10px}.note{position:relative}#merged .note+.note{margin-top:16px}#merged .note>span{padding-right:40px}#msg{padding-right:52px!important}#msg:empty+.x{display:none}button.x{background:none;color:var(--ink);opacity:1;position:absolute;top:-10px;right:-12px;width:46px;height:46px;min-height:0;padding:0;border:0;font-size:26px;line-height:1}#msg+.x{top:4px;right:4px}
 #flips>b{font-weight:600}.side{display:grid;grid-template-columns:56px 1fr;gap:10px 12px;margin-top:14px;align-items:center}.side img{width:56px;height:56px;border-radius:50%;object-fit:cover}.side p{grid-column:2}.side small{display:block;font-size:14px;color:var(--soft)}.side .row{grid-column:1/-1}#flips>.soft{margin-top:12px}
-#ret,#failt,#heret{display:block;padding-right:40px}#failc{color:var(--soft);font-size:14px}#re .row,#fails .row,#here .row{margin-top:10px}#re .x,#fails .x,#here .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#ret,#failt,#heret,#vart{display:block;padding-right:40px}#failc{color:var(--soft);font-size:14px}#re .row,#fails .row,#here .row,#vars .row{margin-top:10px}#re .x,#fails .x,#here .x,#vars .x{top:4px;right:4px}#val details{margin:4px 0}#val summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
 #rot:not([hidden]){display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}#rot .pit{margin:0}#rot .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}#rot button{padding:8px 6px}
 #also button{display:block;margin-top:8px;text-align:left}
 fieldset{border:0;margin:0;padding:0}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
 #val{background:var(--deep);border-radius:12px;padding:16px;display:grid;gap:8px}#val .num{font-size:32px}
-#val a{color:var(--gold);overflow-wrap:anywhere}#val ul{margin:0;padding-left:18px}
+.cell .vm{color:var(--gold);font-weight:600}.var{scroll-margin-top:16px;border:1px solid var(--gold);border-radius:10px;padding:14px;display:grid;gap:10px}.var.off{border-color:var(--line)}.var input{width:90px}#val a{color:var(--gold);overflow-wrap:anywhere}#val ul{margin:0;padding-left:18px}
 nav{display:flex;gap:6px;margin-bottom:22px}nav a{display:grid;place-items:center;text-align:center;min-height:46px;padding:8px 16px;border-radius:23px;color:var(--soft);text-decoration:none;font-weight:600}@media(max-width:480px){nav{gap:2px}nav a{padding:8px 11px;font-size:15px}}nav a[aria-current]{background:var(--pit);color:var(--ink)}
 #split{display:grid;gap:26px}.hero{background:var(--deep);border-radius:14px;padding:20px 18px;display:grid;gap:14px}
 .bar{display:flex;gap:2px;height:14px;width:100%}.bar i{display:block;border-radius:2px;min-width:0}.hero .bar{height:34px}.bar i:first-child{border-radius:4px 2px 2px 4px}.bar i:last-child{border-radius:2px 4px 4px 2px}.bar i:only-child{border-radius:4px}
@@ -70,7 +70,7 @@ footer{color:var(--soft);font-size:14px}
 <div class="row"><button class="main" id="add">Münzen hinzufügen</button><button id="imtop">Importieren</button><button id="zip" hidden>Mit Bildern exportieren</button><button id="csv" hidden>Als CSV</button></div></div></header>
 <main class="wrap">
 <div class="demo note" id="imbox"><button type="button" class="x" id="imx" aria-label="Hinweis schließen">×</button><p id="imtext"><b>Demo mit Beispieldaten.</b> Münzen und Werte sind erfunden, Änderungen verschwinden beim Neuladen. Fotoerkennung und Wertsuche laufen nur in Claude. Du hast eine Exportdatei aus deinem Münzinventar? Importiere sie hier, sie bleibt nur in deinem Browser.</p><p id="imnote" role="status"></p><div class="row"><button type="button" class="main" id="impick">Exportdatei importieren</button><button type="button" id="imdel" hidden>Sammlung entfernen</button></div><input id="imfile" type="file" accept=".zip,application/zip" hidden></div>
-<div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="twins"></div><div id="flips" hidden></div><div id="here" class="note" hidden><span id="heret"></span><div class="row"><button class="main" id="hereb">Datei für Claude sichern</button></div><button id="herex" class="x" type="button" aria-label="Hinweis schließen">×</button></div><input id="turn" type="file" accept="image/*" capture="environment" hidden>
+<div class="note"><div id="msg" role="status"></div><button id="mx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="merged" role="status"></div><div id="twins"></div><div id="flips" hidden></div><div id="here" class="note" hidden><span id="heret"></span><div class="row"><button class="main" id="hereb">Datei für Claude sichern</button></div><button id="herex" class="x" type="button" aria-label="Hinweis schließen">×</button></div><div id="vars" class="note" hidden><span id="vart"></span><div class="row"><button id="varb"></button></div><button id="varx" class="x" type="button" aria-label="Hinweis schließen">×</button></div><input id="turn" type="file" accept="image/*" capture="environment" hidden>
 <div id="job" hidden><span id="jobt" role="status"></span><button id="jobb"></button></div>
 <div id="fails" class="note" hidden><span id="failt" role="status"></span><small id="failc"></small><div class="row"><button class="main" id="failb">Noch einmal versuchen</button></div><button id="failx" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
 <div id="re" class="note" hidden><span id="ret"></span><div class="row"><button id="reall">Alle jetzt suchen</button></div><button id="rex" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
@@ -116,8 +116,8 @@ const words=c=>new Set((low(c.title).match(/[a-zäöüß]{3,}/g)||[]).filter(w=>
 const motif=(a,b)=>{const x=words(a),y=words(b),n=[...x].filter(w=>y.has(w)).length;return x.size&&y.size?n/Math.min(x.size,y.size):0};
 const proof=c=>/\bpp\b|proof|polierte/i.test(c.grade||'');
 /* Gleiche Münze nach den Angaben: Fehlt bei beiden das Jahr, zählt das als gleich */
-const alike=(a,b)=>a.title!==NEU&&b.title!==NEU&&low(a.year)===low(b.year)&&nominal(a,b)&&land(a,b)&&motif(a,b)>=.6&&proof(a)===proof(b)&&!(letter(a)&&letter(b)&&letter(a)!==letter(b));
-const joined=(a,b)=>({quantity:qty(a)+qty(b),photos:[...new Set([...(a.photos||[]),...(b.photos||[])])],views:{...b.views,...a.views},note:[...new Set([a.note,b.note].filter(Boolean))].join('\n'),paid:a.paid==null&&b.paid==null?null:(a.paid||0)+(b.paid||0)});
+const alike=(a,b)=>a.title!==NEU&&b.title!==NEU&&low(a.year)===low(b.year)&&nominal(a,b)&&land(a,b)&&motif(a,b)>=.6&&proof(a)===proof(b)&&yes(a).join()===yes(b).join()&&!(letter(a)&&letter(b)&&letter(a)!==letter(b));
+const joined=(a,b)=>({...a.vno?.length?{vno:[]}:{},quantity:qty(a)+qty(b),photos:[...new Set([...(a.photos||[]),...(b.photos||[])])],views:{...b.views,...a.views},note:[...new Set([a.note,b.note].filter(Boolean))].join('\n'),paid:a.paid==null&&b.paid==null?null:(a.paid||0)+(b.paid||0)});
 const local=(id,d)=>{coins=coins.map(c=>c.id===id?{...c,...d}:c)};
 const url=id=>window.__bild(id)||id;
 /* Kleines Bild mit neuem Versuch, wenn die Verbindung kurz weg ist */
@@ -139,7 +139,11 @@ const ERR={not_granted:'Claude ist für diese Seite nicht freigegeben. Lade die 
 const say=e=>ERR[e?.code]||'Das hat nicht geklappt. Bitte versuch es noch einmal.';
 
 const tiles=new Map;
-function draw(){
+let onlyVar=false,varOff='';try{varOff=localStorage.getItem('muenz-var')||''}catch{}
+function varsDraw(){const o=coins.filter(c=>openVar(c).length),k=o.map(c=>c.id+openVar(c).map(v=>v.k)).sort().join();if(!o.length)onlyVar=false;$('vars').hidden=!o.length||!onlyVar&&varOff===k;
+ $('vart').textContent=o.length===1?'Ein Eintrag könnte eine wertvollere Variante sein.':`${o.length} Einträge könnten eine wertvollere Variante sein.`;$('varb').textContent=onlyVar?'Alle Münzen zeigen':'Ansehen und prüfen';
+ $('varb').onclick=()=>{onlyVar=!onlyVar;if(onlyVar&&location.hash&&location.hash!=='#tableau')location.hash='#tableau';draw()};$('varx').onclick=()=>{onlyVar=false;varOff=k;try{localStorage.setItem('muenz-var',k)}catch{}draw()}}
+function draw(){varsDraw();
  const n=coins.reduce((s,c)=>s+qty(c),0),v=coins.filter(c=>mid(c)!=null),sum=f=>v.reduce((s,c)=>s+f(c)*qty(c),0);
  if(loaded){$('total').textContent=v.length?eur(sum(mid)):coins.length?'Noch kein Wert':'Leeres Tableau';
  const open=n-v.reduce((s,c)=>s+qty(c),0);
@@ -147,10 +151,11 @@ function draw(){
  const at=coins.length?Math.max(0,['#tableau','#metall-und-sammlerwert','#entwicklung'].indexOf(location.hash)):0,sp=at>0;$('nav').hidden=!coins.length;[...$('nav').children].forEach((a,i)=>i===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('split').hidden=at!==1;$('hist').hidden=at!==2;$('tray').hidden=sp;if(at===1)splitDraw();if(at===2)histShow();
  $('tools').hidden=!coins.length||sp;$('csv').hidden=$('zip').hidden=!coins.length||!downloads;
  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$('sort').value,y=c=>num(String(c.year??'').match(/\d+/)?.[0])??9999;
- const list=coins.filter(c=>{const t=F.map(f=>c[f[0]]??'').join(' ').toLowerCase();return q.every(w=>t.includes(w))})
+ const list=coins.filter(c=>{const t=F.map(f=>c[f[0]]??'').join(' ').toLowerCase();return q.every(w=>t.includes(w))&&(!onlyVar||openVar(c).length)})
  .sort((a,b)=>s==='val'?(mid(b)??-1)-(mid(a)??-1)||(hi(b)??-1)-(hi(a)??-1):s==='sum'?(mid(b)??-1)*qty(b)-(mid(a)??-1)*qty(a):s==='year'?y(a)-y(b):s==='land'?String(a.country||'~').localeCompare(String(b.country||'~'),'de'):(b.createdAt||0)-(a.createdAt||0));
  const t=list.map(c=>{const key=JSON.stringify(c),old=tiles.get(c.id);if(old?.key===key)return old.b;const p=el('span',{className:'pit'});p.append(c.thumb?pic(c.thumb,c.rot):el('span',{textContent:String(c.denomination||'?').slice(0,4)}));
   const b=el('button',{className:'cell',type:'button'},p,el('b',{textContent:c.title||'Unbekannte Münze'}),el('small',{textContent:[c.year,c.country,qty(c)>1?qty(c)+' Stück':''].filter(Boolean).join(', ')}),el('span',{className:'num',textContent:span(c)||(c.valuedAt?'Kein Wert gefunden':'Wert offen')}));if(qty(c)>1&&span(c))b.append(el('small',{textContent:'je Stück, zusammen '+(lo(c)===hi(c)?eur(lo(c)*qty(c)):`${eur(lo(c)*qty(c))} bis ${eur(hi(c)*qty(c))}`)}));
+  if(openVar(c).length)b.append(el('small',{className:'vm',textContent:'Variante prüfen'}));
   b.onclick=()=>openCoin(coins.find(x=>x.id===c.id)||c);tiles.set(c.id,{key,b});return b});
  t.unshift(...[...jobs.values()].sort((a,b)=>b.createdAt-a.createdAt).map(jobTile));
  if(loaded&&!coins.length&&!jobs.size)for(let i=0;i<8;i++){const p=el('span',{className:'pit'});if(!i&&db){p.append(el('span',{textContent:'+'}));const b=el('button',{className:'cell',type:'button'},p,el('b',{textContent:'Erste Münze'}));b.onclick=openNew;t.push(b)}else t.push(el('div',{className:'cell',ariaHidden:'true'},p))}
@@ -274,7 +279,7 @@ const taken=(a,b)=>!!a.from?.includes(b.id);/* b steckt schon in a, nur das Lös
 async function combine(a,b,once){
  a=coins.find(x=>x.id===a.id);b=coins.find(x=>x.id===b.id);if(!a||!b||a.id===b.id||held.has(a.id)||held.has(b.id))return;
  held.add(a.id).add(b.id);twinsDraw();
- try{if(!taken(a,b)){const j={...joined(a,b),from:[...new Set([...(a.from||[a.id]),...(b.from||[]),b.id])]};if(once){j.quantity=Math.max(qty(a),qty(b));j.paid=a.paid??b.paid??null}
+ try{if(!taken(a,b)){const j={...joined(a,b),from:[...new Set([...(a.from||[a.id]),...(b.from||[]),b.id])]};if(once){delete j.vno;j.quantity=Math.max(qty(a),qty(b));j.paid=a.paid??b.paid??null}
    await db.doc('coins/'+a.id).update(j);local(a.id,j)}
   await db.doc('coins/'+b.id).delete();coins=coins.filter(x=>x.id!==b.id)
  }finally{held.delete(a.id);held.delete(b.id)}}
@@ -288,6 +293,34 @@ let twinsKey='';
 $('jobb').onclick=()=>busy?(autoRun&&hold(72e6),stop?.abort()):valueAll(pending().map(c=>c.id));
 
 const S=(v,n=200)=>v==null?'':String(v).slice(0,n);
+/* Bekannte wertvolle Varianten, je Eintrag in Fachquellen nachgeschlagen (Dezember 2026, 1 USD = 0,93 €).
+   t: Text aus Titel und Nennwert, y: Jahr, m: erlaubte Prägezeichen ('' = nicht erfasst), pp: nur Polierte Platte, leer: gilt auch ohne erfasstes Jahr */
+const US=/usa|vereinigte staaten|united states/i,DE=/deutschland|^brd$|bundesrepublik/i;
+const VAR=[
+{k:'ase95w',l:US,t:/silver eagle/,y:'1995',m:['','W'],pp:1,n:'1995-W aus West Point',s:'Rückseite (Adler)',c:'Sieh mit der Lupe unten beim Schwanz des Adlers nach, unterhalb der Kralle. Steht dort ein kleines W, ist es die seltene Ausgabe mit nur 30.125 Stück. Ein P ist die normale Ausgabe.',w:'etwa 3.000 € in Originalverpackung',u:'https://www.greysheet.com/prices/item?gsid=10684'},
+{k:'age99w',l:US,t:/gold eagle.*1\/10|1\/10.*gold eagle|gold eagle.*5 dollar/,y:'1999',m:['','W'],n:'1999-W mit unfertigen Proof-Stempeln',s:'Vorderseite (Liberty)',c:'Sieh mit der Lupe direkt unter der Jahreszahl 1999 nach. Steht dort ein kleines W, ist es die seltene Variante. Normale Stücke haben keinen Buchstaben.',w:'etwa 840 bis 1.180 €',u:'https://goldeagleguide.com/?p=298'},
+{k:'sba79nd',l:US,t:/anthony/,y:'1979',m:['','P'],n:'1979-P mit breitem Rand („Near Date“)',s:'Vorderseite (Porträt)',c:'Achte auf den Abstand zwischen Jahreszahl und Rand. Bei der seltenen Variante ist der Rand dicker und die 1979 berührt ihn fast. Sie trägt links über der Schulter ein P.',w:'etwa 23 € unzirkuliert, gebraucht weniger',u:'https://ngccoin.com/news/article/11531/face-value-anthony-dollar'},
+{k:'sba2',l:US,t:/anthony/,y:'1979|1981',m:['S'],pp:1,n:'Polierte Platte „Type 2“ mit klarem S',s:'Vorderseite (Porträt)',c:'Sieh dir das S links über der Schulter an. Ist es klar und offen statt ein verlaufener Klecks, ist es die seltenere Type 2.',w:'etwa 40 € (1979) oder 75 € (1981)',u:'https://www.pcgs.com/news/1979-and-1981-susan-b-anthony-dollar-types'},
+{k:'sac00c',l:US,t:/sacagawea/,y:'2000',leer:1,m:['','P'],n:'2000-P „Cheerios“',s:'Rückseite (Adler)',c:'Sieh dir die Schwanzfedern des Adlers an. Bei der seltenen Variante sind sie fein und scharf ausgearbeitet, bei normalen Stücken wirken sie flau. Vorne müssen 2000 und P stehen.',w:'etwa 470 bis 1.170 €',u:'https://learn.apmex.com/learning-guide/coin-collecting/sacagawea-native-american-dollars-key-dates-and-varieties'},
+{k:'sac00w',l:US,t:/sacagawea/,y:'2000',leer:1,m:['','P'],n:'2000-P „Wounded Eagle“',s:'Rückseite (Adler)',c:'Suche erhabene schräge Linien quer über der Brust des Adlers, als stecke ein Speer darin. Vorne müssen 2000 und P stehen.',w:'etwa 90 € unzirkuliert',u:'https://ngccoin.com/news/article/11300/face-value-sacagawea-dollar'},
+{k:'mn05',l:US,t:/minnesota/,y:'2005',m:['','P'],n:'„Extra Tree“ mit zusätzlichem Baum',s:'Rückseite (See mit Bäumen)',c:'Zähle rechts neben dem Umriss des Bundesstaats die Bäume. Steht direkt rechts vom vierten Baum noch ein kleiner, unvollständiger Baum, ist es die gesuchte Doppelprägung.',w:'etwa 37 € in Stempelglanz',u:'https://www.pcgs.com/news/2005-double-die-minnesota-quarter'},
+{k:'wi04',l:US,t:/wisconsin/,y:'2004',m:['','D'],n:'„Extra Leaf“ mit zusätzlichem Blatt',s:'Rückseite (Kuh, Käse, Mais)',c:'Sieh unten links am Maiskolben nach. Ragt dort ein zusätzliches Blatt nach oben oder nach unten, ist es die gesuchte Variante. Vorne muss ein D stehen.',w:'etwa 42 € gebraucht, 150 bis 250 € in Stempelglanz',u:'https://www.ngccoin.com/news/article/11047/wisconsin-quarter-varieties/'},
+{k:'ike72',l:US,t:/eisenhower/,y:'1972',m:['','P'],n:'1972 „Type 2“',s:'Rückseite (Adler auf dem Mond)',c:'Sieh dir die Erde oben links an. Bei der seltenen Variante ist sie leicht abgeflacht und unter Florida fehlen die erhabenen Inseln. Vorne steht kein Prägebuchstabe.',w:'etwa 75 bis 95 €',u:'https://coinweek.com/1972-eisenhower-dollar-a-collectors-guide/'},
+{k:'dime82',l:US,t:/dime|10 cent/,y:'1982',m:[''],n:'1982 ohne Prägebuchstaben',s:'Vorderseite (Roosevelt)',c:'Sieh über der Jahreszahl nach. Fehlt dort jeder Buchstabe, ist es die gesuchte Fehlprägung. Normale Stücke zeigen P oder D.',w:'etwa 190 bis 280 € unzirkuliert',u:'https://coinweek.com/10-coins-worth-more-than-face-value-you-can-find-in-change/'},
+{k:'dime96w',l:US,t:/dime|10 cent/,y:'1996',m:['','W'],n:'1996-W aus West Point',s:'Vorderseite (Roosevelt)',c:'Sieh über der Jahreszahl nach. Steht dort ein W statt P oder D, stammt die Münze aus dem Sondersatz von 1996.',w:'etwa 23 € in Stempelglanz',u:'https://www.pcgs.com/news/scarce-1996-w-roosevelt-dime'},
+{k:'gw07',l:US,t:/(1 dollar|one dollar).*washington|washington.*(1 dollar|one dollar)/,y:'2007',m:['','P','D'],n:'Washington-Dollar ohne Randschrift',s:'Rand',c:'Jahr, Prägebuchstabe und Motto stehen normalerweise auf dem Rand. Ist der Rand ganz glatt, ist es die gesuchte Fehlprägung.',w:'etwa 47 bis 56 €',u:'https://coinweek.com/10-coins-worth-more-than-face-value-you-can-find-in-change/'},
+{k:'c55',l:US,t:/(1|one) cent|penny/,y:'1955',m:['','P'],n:'1955 mit doppelter Schrift',s:'Vorderseite (Lincoln)',c:'Sind Jahreszahl und Schrift deutlich doppelt zu sehen, schon ohne Lupe, ist es die gesuchte Doppelprägung. Sie wird oft gefälscht, also vor einem Verkauf prüfen lassen.',w:'etwa 1.900 bis 2.800 € in guter Erhaltung',u:'https://coinweek.com/10-coins-worth-more-than-face-value-you-can-find-in-change/'},
+{k:'dm58j',l:DE,t:/\b5 (dm|deutsche mark|mark)/,y:'1958',m:[''],n:'1958 J aus Hamburg',s:'Seite mit der Zahl 5',c:'Sieh unter der Jahreszahl nach. Ein J bedeutet die seltenste Umlaufmünze zu 5 DM mit 60.000 Stück. Sie wird oft gefälscht, also vor einem Verkauf prüfen lassen.',w:'dreistellig, sehr gut erhalten etwa 360 €',u:'https://en.numista.com/1933'},
+{k:'pf50g',l:DE,t:/^(?!.*bank deutscher).*50 (pf|pfennig)/,y:'1950',m:['','G'],n:'1950 G „Bank deutscher Länder“',s:'Seite mit der Zahl 50',c:'Lies die Umschrift. Steht dort „Bank deutscher Länder“ statt „Bundesrepublik Deutschland“ und dazu ein G, ist es die seltene Ausgabe mit 30.000 Stück.',w:'etwa 140 bis 160 € gebraucht',u:'https://en.numista.com/1955'},
+{k:'pf2j',l:DE,t:/\b2 (pf|pfennig)/,y:'1969',m:['','J'],n:'1969 J aus Bronze, nicht magnetisch',s:'ganze Münze',c:'Halte einen Magneten daran. Normale Stücke haben einen Stahlkern und haften. Haftet die Münze nicht und trägt sie ein J, ist es die sehr seltene Bronzeausgabe.',w:'etwa 1.000 €',u:'https://coinvarieties.com/index.php/Germany_1969-J_2_pfennig'},
+{k:'dm72rand',l:DE,t:/10 (dm|deutsche mark).*(spirale|strahlen)|(spirale|strahlen).*10 (dm|deutsche mark)/,y:'1972',m:['','J'],pp:1,n:'Olympia-Spirale „München“ mit Arabesken am Rand',s:'Rand',c:'Sieh dir die Randschrift an. Stehen zwischen den Wörtern geschwungene Verzierungen statt Punkte, ist es die seltene Randvariante.',w:'etwa 350 €',u:'https://www.kurzbach-muenzhandel.de/Jaeger-401bF-10-DM-Olympiade-Muenchen-1972-J-PP'}];
+const minted=c=>letter(c)||(/philadelphia/i.test(c.mint)?'P':/denver/i.test(c.mint)?'D':/san francisco/i.test(c.mint)?'S':/west point/i.test(c.mint)?'W':'');
+const hits=c=>{if(!c.title||c.title===NEU)return[];const t=low(c.title)+' '+low(c.denomination),y=String(c.year??'').match(/\d{4}/)?.[0]||'',m=minted(c),pp=proof(c)||/proof|polierte platte/.test(t),
+  o=VAR.filter(v=>v.l.test(c.country||'')&&v.t.test(t)&&(y?v.y.split('|').includes(y):v.leer)&&v.m.includes(m)&&(!v.pp||pp));
+ return o.length||!/^https?:\/\//.test(c.rare?.url)||!(c.rare.low>0)?o:[{k:'web',n:c.rare.name,s:c.rare.side,c:c.rare.check,w:c.rare.low===c.rare.high?'etwa '+eur(c.rare.low):`etwa ${eur(c.rare.low)} bis ${eur(c.rare.high)}`,u:c.rare.url,ai:true}]};
+const yes=c=>c.vyes||[],openVar=c=>yes(c).length?[]:hits(c).filter(v=>!c.vno?.includes(v.k));
+/* Antwort auf die gefundene Variante aus der Wertsuche: nur mit Quelle und deutlich höherem Wert */
+const rareOf=(v,high)=>{const a=num(v?.low)??num(v?.high),b=num(v?.high)??a,u=S(v?.url,600);return v&&v.name&&v.check&&a>0&&b>=a&&/^https?:\/\//.test(u)&&a>=Math.max((high||0)*3,(high||0)+10)?{name:S(v.name,90),side:S(v.side,60),check:S(v.check,400),low:a,high:b,url:u}:null};
 const ART={auktion:'Auktionszuschlag',verkauf:'Verkauf',haendler:'Händlerpreis',katalog:'Katalogwert',ankauf:'Ankaufspreis',angebot:'Offenes Angebot'};
 const host=u=>{try{return new URL(u).hostname.replace(/^(www|m|en|de)\./,'')}catch{return''}};
 /* Wie gut ein Wert belegt ist: zählt verschiedene Websites und erzielte Verkäufe, nicht Claudes eigenes Gefühl */
@@ -295,7 +328,7 @@ function proofOf(p){const h=new Set(p.map(x=>host(x.url))).size,v=p.filter(x=>x.
  return{h,v,t:h>=3&&v?'Gut belegt':h>=2?'Mäßig belegt':'Schwach belegt'}}
 const SOFT=['invalid_json','upstream_error','refused','empty_completion','timeout'];let LIMIT=24e4;
 async function valueOne(c,signal){
- const facts=['title','country','denomination','year','mint','metal','weight','fineness','grade'].filter(k=>c[k]).map(k=>F.find(f=>f[0]===k)[1]+': '+c[k]).join('\n');
+ const facts=['title','country','denomination','year','mint','metal','weight','fineness','grade'].filter(k=>c[k]).map(k=>F.find(f=>f[0]===k)[1]+': '+c[k]).concat(hits(c).filter(v=>yes(c).includes(v.k)).map(v=>`Variante, vom Besitzer am Merkmal bestätigt: ${v.n} (${v.s}). Bewerte genau diese Variante.`)).join('\n');
  const web=!!lim?.webSearch,K=kind(c),f=fine(c),R=K&&K!=='none'?rates()[K]:null,spot=R&&R.t>Date.now()-72e6?R:null,known=spot&&f?f*spot.p:null;
  const ask=async(t,o)=>{const k=new AbortController,on=()=>k.abort(),end=Date.now()+LIMIT;let late=false,iv;signal.addEventListener('abort',on);
   /* Schläft das iPhone ein, kommt manche Antwort nie: nach vier Minuten abbrechen, auch wenn der Aufruf selbst hängt */
@@ -316,19 +349,21 @@ ${JSON.stringify(ev.map(p=>[p.art,p.eur,p.date,p.grade,host(p.url)]))}
 Suche jetzt auf ANDEREN Websites weiter, nenne in prices nur neue Belege und bilde low und high aus allen zusammen.`:''}
 So bildest du die Spanne für ein Stück in dieser Erhaltung: Erzielte Verkäufe zählen am meisten, neuere mehr als alte. Händlerpreise zählen mit etwa 15 bis 25 % Abschlag. Ankaufspreise sind eine Untergrenze. Katalogwerte und offene Angebote dienen nur zur Kontrolle. Belege für eine deutlich bessere Erhaltung, zertifizierte Stücke oder andere Varianten nennst du nur, wenn du sie umrechnest. Lass Ausreißer weg. Bei alten Belegen für Edelmetallmünzen rechne den heutigen Metallkurs ein. Mach die Spanne so eng, wie die Belege es erlauben. Eine Edelmetallmünze ist mindestens ihren Metallwert wert. Umlaufmünzen ohne Sammlerwert sind nur ihren Nennwert wert. Ist die Erhaltung unklar, nimm eine mittlere an. Erfinde nichts: Findest du keine Grundlage, setze low und high auf null.
 Antworte nur mit einem JSON-Objekt: {"low":Zahl in Euro oder null,"high":Zahl in Euro oder null,"melt":Metallwert in Euro oder null,"why":"1 bis 3 kurze Sätze auf Deutsch: worauf der Wert beruht und was ihn ändern würde","prices":[{"art":"auktion|verkauf|haendler|katalog|ankauf|angebot","eur":Preis je Stück umgerechnet in Euro,"date":"Jahr oder Datum des Preises oder null","grade":"Erhaltung des Belegs oder null","title":"kurzer Name der Seite","url":"https://..."}]}
-prices enthält nur Preise, die du in dieser Suche wirklich auf einer Seite gefunden hast, höchstens 8, je Website höchstens 2. Seiten nur zum Metallkurs gehören nicht hinein.${kurz?'\nHalte es kurz: höchstens 3 Suchen und 4 Preise. Findest du genau diese Variante nicht, nimm Preise für denselben Typ in anderer Prägestätte oder anderem Jahrgang und sag das in why.':''}`,{cache:false,...(web?{webSearch:true}:{})}).catch(e=>{const x=e?.code==='invalid_json'&&salvage(e.text);if(x)return x;throw e});
+prices enthält nur Preise, die du in dieser Suche wirklich auf einer Seite gefunden hast, höchstens 8, je Website höchstens 2. Seiten nur zum Metallkurs gehören nicht hinein.${web&&!kurz&&!yes(c).length?'\nGibt es von genau diesem Typ und Jahrgang eine deutlich wertvollere Variante (z. B. anderes Prägezeichen, Stempelvariante, bekannte Fehlprägung), die zu den Angaben oben passt und die der Besitzer selbst an der Münze erkennen kann, ergänze im JSON "variant":{"name":"kurzer Name","side":"Vorderseite, Rückseite oder Rand, mit Motiv","check":"1 bis 2 Sätze auf Deutsch: was man wo prüft und woran man das normale Stück erkennt","low":Euro,"high":Euro,"url":"https://..."}. Nur wenn du Merkmal und Preis auf der Seite url wirklich gefunden hast und sie mindestens das Dreifache wert ist. Sonst ist variant null. In low und high des Stücks geht die Variante nie ein.':''}${kurz?'\nHalte es kurz: höchstens 3 Suchen und 4 Preise. Findest du genau diese Variante nicht, nimm Preise für denselben Typ in anderer Prägestätte oder anderem Jahrgang und sag das in why.':''}`,{cache:false,...(web?{webSearch:true}:{})}).catch(e=>{const x=e?.code==='invalid_json'&&salvage(e.text);if(x)return x;throw e});
  const range=r=>{let a=num(r?.low),b=num(r?.high);a??=b;b??=a;if(a!=null&&a>b)[a,b]=[b,a];return a==null||a<0?[null,null]:[a,b]};
  const list=r=>(web&&Array.isArray(r?.prices)?r.prices:[]).filter(p=>p&&ART[p.art]&&num(p.eur)>0&&/^https?:\/\//.test(p.url)).slice(0,8).map(p=>({art:p.art,eur:num(p.eur),date:S(p.date,20),grade:S(p.grade,30),title:S(p.title,120),url:S(p.url,600)}));
  let r=await call().catch(e=>{if(!web||!SOFT.includes(e?.code))throw e;return call(null,true)}),prices=list(r),[a,b]=range(r);
+ let rare=r?.variant;
  /* Zweite Suche nur, wenn sich der Aufwand lohnt: zu wenige Quellen oder zu weite Spanne */
  if(web&&(b==null||b>=8)&&(proofOf(prices).h<3||!proofOf(prices).v||a>0&&b/a>2)){
   const r2=await call(prices).catch(e=>{if(SOFT.includes(e?.code))return null;throw e});
-  const [x,y]=range(r2);if(x!=null){[a,b]=[x,y];r={...r2,melt:r2.melt??r.melt}}
+  const [x,y]=range(r2);if(x!=null){[a,b]=[x,y];r={...r2,melt:r2.melt??r.melt}}rare||=r2?.variant;
   for(const p of list(r2))if(!prices.some(q=>q.url===p.url&&q.eur===p.eur))prices.push(p)}
  const said=num(r?.melt),fits=known&&(said==null||Math.abs(said/known-1)<.1),melt=fits?known:said??known,d={melt,spotAt:spot?spot.t:Date.now(),web,deep:1,valuedAt:Date.now()};
  if(a==null&&c.low!=null&&web)Object.assign(d,{melt:c.melt??melt,spotAt:c.spotAt||c.valuedAt||d.spotAt,why:'Die neue Suche fand keine besseren Belege, deshalb bleibt die frühere Spanne. '+S(c.why,800).replace(/^Die neue Suche fand.*?Spanne\. /,'')});
  else{if(a!=null&&K&&K!=='none'&&fits&&a<known){a=Math.round(known*10)/10;b=Math.max(a,b)}
   Object.assign(d,{low:a,high:b,why:S(r?.why,900),prices:prices.slice(0,12),sources:prices.slice(0,12).map(p=>({title:p.title,url:p.url}))})}
+ if(web&&!yes(c).length)d.rare=rareOf(rare,d.high??c.high)||c.rare||null;
  await db.doc('coins/'+c.id).update(d);return d}
 
 /* Gescheiterte und liegen gebliebene Wertsuchen: nie von selbst wiederholen, sondern mit einem Tipp */
@@ -445,7 +480,7 @@ box umrahmt die Münze eng, als Anteile von 0 bis 1 der Bildbreite und Bildhöhe
    const k=near.length||c.recheck?await closer(f,a.box,d,near):null;
    if(k){for(const q of['title','mint','metal','grade'])if(k[q])d[q]=S(k[q]);if(num(k.weight))d.weight=num(k.weight);if(k.metal)d.fineness=num(k.fineness);if(k.metal||k.mint)d.unsure=S(k.unsure,400)}
    const twin=k?.twin&&coins.find(x=>x.id===k.twin);
-   if(twin){const again=k.piece==='same'&&!twin.from?.some(f=>f.startsWith(j.id)),u={...joined(twin,d),from:[...(twin.from||[]),id]};if(again)u.quantity=Math.max(qty(twin),d.quantity);
+   if(twin){const again=k.piece==='same'&&!twin.from?.some(f=>f.startsWith(j.id)),u={...joined(twin,d),from:[...(twin.from||[]),id]};if(again){u.quantity=Math.max(qty(twin),d.quantity);delete u.vno}
     /* Prägestätte jetzt lesbar, vorher nicht: Eintrag berichtigen und neu bewerten */
     const fix=!letter(twin)&&letter(d);if(fix)Object.assign(u,{mint:d.mint,metal:d.metal,weight:d.weight,fineness:d.fineness,unsure:d.unsure,low:null,high:null,melt:null,why:'',sources:[],valuedAt:null});
     await db.doc('coins/'+twin.id).update(u);local(twin.id,u);merged.push({id:twin.id,title:twin.title,d,newId:id,again});if(!u.valuedAt&&(fix||!twin.valuedAt)&&own(twin)==null)made.push(twin.id);continue}
@@ -520,7 +555,7 @@ $('fields').append(...F.map(([k,l,w,t])=>{const i=el(k==='note'?'textarea':'inpu
 const show=(k,v)=>v==null?'':typeof v==='number'?String(v).replace('.',','):v;
 function openCoin(c){cur=c;$('dt').textContent=c.id?c.title:'Münze eintragen';$('dm').textContent='';$('del').hidden=!c.id;$('del').textContent='Löschen';
  for(const[k]of F)$('f-'+k).value=show(k,c[k]);
- $('dp').replaceChildren(...(c.photos||[]).map((p,i)=>shot(c,p,i)));rotDraw(c);alsoDraw(c);valDraw(c);if(!$('det').open){enter();$('det').showModal()};$('det').scrollTop=0}
+ $('dp').replaceChildren(...(c.photos||[]).map((p,i)=>shot(c,p,i)));rotDraw(c);alsoDraw(c);valDraw(c);if(!$('det').open){enter();$('det').showModal()};$('det').scrollTop=0;if(onlyVar)$('val').querySelector('.var')?.scrollIntoView({block:'start'})}
 function rotDraw(c){const on=!!(c.id&&c.thumb);$('rot').hidden=!on;$('rot').firstChild.replaceChildren(...on?[pic(c.thumb,c.rot)]:[])}
 /* Drehen zeigt sich sofort, gespeichert wird kurz nach dem letzten Tippen */
 let rotT,rotJob=null;const rotSave=async()=>{clearTimeout(rotT);const x=rotJob;rotJob=null;if(!x)return;try{await db.doc('coins/'+x.id).update({rot:x.rot})}catch(e){local(x.id,{rot:x.old});draw();if(cur?.id===x.id){cur.rot=x.old;rotDraw(cur);$('dm').textContent=say(e)}else $('msg').textContent=say(e)}};
@@ -528,7 +563,24 @@ for(const b of $('rot').querySelectorAll('button'))b.onclick=()=>{const c=cur;if
 /* Andere Münzen auf demselben Foto: sonst sieht es aus, als fehle eine */
 function alsoDraw(c){const o=c.id?coins.filter(x=>x.id!==c.id&&x.photos?.some(p=>c.photos?.includes(p))):[],w=c.id&&c.photos?.length?sideRun(c)?[el('p',{textContent:'Das Foto der anderen Seite wird geprüft.'})]:[...needs(c)?[el('p',{textContent:needs(c)})]:[],el('button',{type:'button',textContent:'Andere Seite fotografieren',disabled:!sample||!assets,onclick:()=>askSide(c)})]:[];$('also').hidden=!o.length&&!w.length;
  $('also').replaceChildren(...w,...o.length?[el('p',{textContent:'Auf demselben Foto, eigener Eintrag:'}),...o.map(x=>el('button',{type:'button',textContent:`${x.title}${x.year&&!x.title.includes(x.year)?' '+x.year:''}, Stückzahl ${qty(x)}`,onclick:()=>openCoin(x)}))]:[])}
+const varSave=async(c,d)=>{await db.doc('coins/'+c.id).update(d);local(c.id,d);if(cur?.id===c.id)Object.assign(cur,d)};
+const varDone=id=>{draw();const c=coins.find(x=>x.id===id);if(c&&$('det').open)openCoin(c)};
+/* Bestätigt: erst jetzt darf sich der Wert ändern. Bei mehreren Stücken bekommen die Varianten einen eigenen Eintrag */
+async function varYes(c,v,n){const re={vyes:[v.k],valuedAt:null,deep:0,autoAt:null};let id=c.id;
+ if(n<qty(c)){id=crypto.randomUUID();const d={...c,...re,quantity:n,from:[id],own:null,paid:null,createdAt:Date.now(),vno:[],flip:'',title:S(c.title+', '+v.n,200)};delete d.id;for(const k in d)if(d[k]===undefined)delete d[k];
+  await db.doc('coins/'+id).set(d);if(solo&&!c.here)await db.doc('coins/'+id).update({here:false});if(!coins.some(x=>x.id===id))coins.push({...d,id});await varSave(c,{quantity:qty(c)-n,vno:[...(c.vno||[]),v.k]})}
+ else await varSave(c,re);
+ varDone(id);if(sample)valueAll([id])}
+function varBox(c,busy1){const all=hits(c),act=(b,f)=>{b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){b.disabled=false;$('dm').textContent=say(e)}};return b},B=(t,f,k='')=>act(el('button',{type:'button',className:k,textContent:t,disabled:busy1}),f);
+ const src=v=>el('p',{className:'soft'},v.ai?'Von Claude bei der Wertsuche gefunden: ':'Quelle: ',el('a',{href:v.u,target:'_blank',rel:'noopener',textContent:host(v.u)}));
+ const o=all.filter(v=>yes(c).includes(v.k)).map(v=>el('div',{className:'var'},el('p',{},el('b',{textContent:'Von dir bestätigt: '+v.n})),el('p',{textContent:`Wert laut Quelle ${v.w}.${solo?' Den Wert dieses Eintrags kann nur die Seite bei Claude neu suchen.':''}`}),src(v),el('div',{className:'row'},B('Doch nicht',async()=>{await varSave(c,{vyes:[],vno:[...(c.vno||[]),v.k],valuedAt:null,deep:0,autoAt:null});varDone(c.id);if(sample)valueAll([c.id])}))));
+ for(const v of openVar(c)){const q=qty(c),i=el('input',{inputMode:'numeric',value:'1',ariaLabel:'Anzahl mit diesem Merkmal'}),y=B(q>1?'Ja, so viele':'Merkmal vorhanden',async()=>varYes(coins.find(x=>x.id===c.id)||c,v,Math.min(q,Math.max(1,Math.round(num(i.value)||1)))),'main');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();y.click()}};
+  o.push(el('div',{className:'var'},el('p',{},el('b',{textContent:`${q>1?'Eines davon könnte':'Könnte'} wertvoller sein: ${v.n}`})),el('p',{},el('b',{textContent:v.s?v.s+': ':''}),v.c),el('p',{textContent:`Wert der Variante: ${v.w}. Der Wert im Inventar bleibt, bis du das Merkmal bestätigst.`}),src(v),
+   ...q>1?[el('label',{},`Wie viele der ${q} Stück haben das Merkmal?`,i)]:[],el('div',{className:'row'},y,B(q>1?'Keines':'Nicht vorhanden',async()=>{await varSave(c,{vno:[...(c.vno||[]),v.k]});varDone(c.id)}))))}
+ const no=yes(c).length?[]:all.filter(v=>c.vno?.includes(v.k));if(no.length)o.push(el('div',{className:'var off'},el('p',{className:'soft',textContent:'Geprüft, nicht vorhanden: '+no.map(v=>v.n).join(', ')}),el('div',{className:'row'},B('Noch einmal prüfen',async()=>{await varSave(c,{vno:[]});varDone(c.id)}))));
+ return o}
 function valDraw(c){const v=$('val'),run=!!c.id&&vnow===c.id,wait=vq.includes(c.id);v.hidden=!c.id;if(!c.id)return;const o=[el('p',{className:'num',textContent:run?'Wert wird gesucht …':span(c)||(c.valuedAt?'Kein Wert gefunden':'Wert offen')})];
+ o.push(...varBox(c,run));
  if(own(c)!=null)o.push(el('p',{textContent:'Dein eigener Wert'+(typeof c.low==='number'?`. Claudes Schätzung: ${eur(c.low)} bis ${eur(c.high)}`:'')}));
  if(c.why&&!run)o.push(el('p',{textContent:c.why}));if(c.melt!=null&&!run)o.push(el('p',{textContent:'Metallwert etwa '+eur(c.melt)}));
  if(c.unsure)o.push(el('p',{textContent:'Unsicher: '+c.unsure}));
