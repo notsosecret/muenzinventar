@@ -13,6 +13,7 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Splits the total into metal value and collector value
 - CSV export, and a ZIP export with all photos
 - The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded
+- New coins can be photographed on the GitHub Pages version too. They stay in that browser until a small ZIP brings them to the Claude artifact, which identifies and values them
 
 ## Files
 
