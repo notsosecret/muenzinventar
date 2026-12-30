@@ -53,7 +53,7 @@ fieldset{border:0;margin:0;padding:0}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f .w{grid-column:1/-1}
 #val{background:var(--deep);border-radius:12px;padding:16px;display:grid;gap:8px}#val .num{font-size:32px}
 #val a{color:var(--gold);overflow-wrap:anywhere}#val ul{margin:0;padding-left:18px}
-nav{display:flex;gap:6px;margin-bottom:22px}nav a{display:grid;place-items:center;text-align:center;min-height:46px;padding:8px 16px;border-radius:23px;color:var(--soft);text-decoration:none;font-weight:600}nav a[aria-current]{background:var(--pit);color:var(--ink)}
+nav{display:flex;gap:6px;margin-bottom:22px}nav a{display:grid;place-items:center;text-align:center;min-height:46px;padding:8px 16px;border-radius:23px;color:var(--soft);text-decoration:none;font-weight:600}@media(max-width:480px){nav{gap:2px}nav a{padding:8px 11px;font-size:15px}}nav a[aria-current]{background:var(--pit);color:var(--ink)}
 #split{display:grid;gap:26px}.hero{background:var(--deep);border-radius:14px;padding:20px 18px;display:grid;gap:14px}
 .bar{display:flex;gap:2px;height:14px;width:100%}.bar i{display:block;border-radius:2px;min-width:0}.hero .bar{height:34px}.bar i:first-child{border-radius:4px 2px 2px 4px}.bar i:last-child{border-radius:2px 4px 4px 2px}.bar i:only-child{border-radius:4px}
 #hist h2{margin:0}#hist svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:8px}#hist text{font:13px Figtree,system-ui,sans-serif;fill:var(--soft)}#hist text{paint-order:stroke;stroke:var(--deep);stroke-width:4px}#hist .seg{gap:6px}#hist .seg span{padding:11px 9px;font-size:14px}#hist text.hi{fill:var(--ink);font-weight:600}#hist .read{min-height:112px}#hist .num{font-size:30px}#hist table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}#hist th,#hist td{text-align:right;padding:8px 0 8px 8px;border-top:1px solid var(--line)}#hist th{font-weight:600}#hist tr>:first-child{text-align:left;padding-left:0}#hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
@@ -73,8 +73,9 @@ footer{color:var(--soft);font-size:14px}
 <div id="job" hidden><span id="jobt" role="status"></span><button id="jobb"></button></div>
 <div id="fails" class="note" hidden><span id="failt" role="status"></span><small id="failc"></small><div class="row"><button class="main" id="failb">Noch einmal versuchen</button></div><button id="failx" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
 <div id="re" class="note" hidden><span id="ret"></span><div class="row"><button id="reall">Alle jetzt suchen</button></div><button id="rex" class="x" type="button" aria-label="Hinweis schließen">×</button></div>
-<nav id="nav" aria-label="Ansicht" hidden><a href="#tableau">Tableau</a><a href="#metall-und-sammlerwert">Metall und Sammlerwert</a></nav>
+<nav id="nav" aria-label="Ansicht" hidden><a href="#tableau">Tableau</a><a href="#metall-und-sammlerwert">Metall und Sammler</a><a href="#entwicklung">Entwicklung</a></nav>
 <section id="split" hidden></section>
+<section id="hist" class="hero" hidden></section>
 <div class="row" id="tools" hidden><input id="q" type="search" placeholder="Land, Jahr, Nennwert …" aria-label="Münzen durchsuchen"><select id="sort" aria-label="Sortieren"><option value="new">Neueste zuerst</option><option value="val">Wert je Stück</option><option value="sum">Wert gesamt</option><option value="year">Älteste Münze</option><option value="land">Land A bis Z</option></select></div>
 <div id="tray"></div></main>
 <footer class="wrap">Die Werte sind Schätzungen nach Foto und Websuche, kein Gutachten. Echtheit, Gewicht und Erhaltung kann ein Foto nicht sicher zeigen. Bei wertvollen Stücken vor einem Verkauf einen Münzhändler fragen.</footer>
@@ -140,7 +141,7 @@ function draw(){
  if(loaded){$('total').textContent=v.length?eur(sum(mid)):coins.length?'Noch kein Wert':'Leeres Tableau';
  const open=n-v.reduce((s,c)=>s+qty(c),0);
  $('range').textContent=coins.length?`${n} ${n===1?'Münze':'Münzen'}`+(v.length?`, geschätzt ${eur(sum(lo))} bis ${eur(sum(hi))}`:'')+(open&&v.length?`, ${open} ohne Wert`:''):'Füge die erste Münze per Foto hinzu.'}
- const sp=location.hash==='#metall-und-sammlerwert'&&coins.length>0;$('nav').hidden=!coins.length;[...$('nav').children].forEach((a,i)=>i==sp?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('split').hidden=!sp;$('tray').hidden=sp;if(sp)splitDraw();
+ const at=coins.length?Math.max(0,['#tableau','#metall-und-sammlerwert','#entwicklung'].indexOf(location.hash)):0,sp=at>0;$('nav').hidden=!coins.length;[...$('nav').children].forEach((a,i)=>i===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('split').hidden=at!==1;$('hist').hidden=at!==2;$('tray').hidden=sp;if(at===1)splitDraw();if(at===2)histShow();
  $('tools').hidden=!coins.length||sp;$('csv').hidden=$('zip').hidden=!coins.length||!downloads;
  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$('sort').value,y=c=>num(String(c.year??'').match(/\d+/)?.[0])??9999;
  const list=coins.filter(c=>{const t=F.map(f=>c[f[0]]??'').join(' ').toLowerCase();return q.every(w=>t.includes(w))})
@@ -205,7 +206,11 @@ function histDraw(host,H){const last=H.P.at(-1),from=jahre?Math.max(0,last.i-jah
  host.replaceChildren(el('h2',{textContent:'Metallwert mit früheren Preisen'}),el('p',{textContent:`Mit den Preisen von ${mon(a.i)} wäre das Metall deiner heutigen Sammlung ${eur(Math.round(a.v))} wert. ${last.now?'Heute':'Zuletzt'} sind es ${eur(Math.round(last.v))}, also ${f>=1.95?(f<2.05?'doppelt':dec(f,1)+'-mal')+' so viel':chg(last.v,a.v).replace(/ als$| wie$/,'')+(f<1.005&&f>.995?'':' als damals')}.`}),seg,read,svg,
   el('p',{className:'soft',textContent:'Tippe oder ziehe im Graph, um einen Monat zu sehen.'}),el('p',{textContent:`Steigt der ${big[0]}preis um 10\u00a0%, steigt der Metallwert um etwa ${eur(Math.round(big[1]*.1))}. Fällt er um 10\u00a0%, sinkt er um denselben Betrag.`}),tab,
   el('p',{className:'soft',textContent:`Gerechnet wird durchgehend mit deiner heutigen Sammlung, nicht mit dem, was du damals hattest. Der Sammlerwert ist nicht enthalten, dafür gibt es keine früheren Preise.${H.out?` ${H.out===1?'Ein Eintrag fehlt':H.out+' Einträge fehlen'}, weil Material, Gewicht oder Feingehalt nicht bekannt ist.`:''} Quelle: Monatsmittel der Weltbank bis ${mon(PAST.Gold.length-1)}, umgerechnet in Euro. Nicht um die Inflation bereinigt.`}))}
-let histW=0;addEventListener('resize',()=>{if(innerWidth!==histW&&!$('split').hidden){histW=innerWidth;splitDraw()}});
+/* Nur neu zeichnen, wenn sich etwas geändert hat, sonst springt der gewählte Monat zurück */
+let histKey='';
+function histShow(){const h=$('hist'),H=histPts(rates()),k=JSON.stringify([h.clientWidth,H.g,H.s,H.out,H.P.at(-1)]);if(k===histKey)return;histKey=k;
+ if(H.g+H.s>0)histDraw(h,H);else h.replaceChildren(el('h2',{textContent:'Metallwert mit früheren Preisen'}),el('p',{textContent:'Noch keine Gold- oder Silbermünze mit Gewicht und Feingehalt. Tippe im Tableau eine Münze an und trage beides ein, dann erscheint hier der Graph.'}))}
+addEventListener('resize',()=>{if(!$('hist').hidden)histShow()});
 function splitDraw(){const R=rates(),L=coins.map(c=>({c,q:qty(c),p:part(c,R)})),A=L.filter(l=>l.p),sum=f=>A.reduce((s,l)=>s+f(l)*l.q,0);
  const T=sum(l=>l.p.v),M=sum(l=>l.p.m||0),X=sum(l=>l.p.m==null?l.p.v:0),C=T-M-X,U=sum(l=>l.p.m!=null&&!l.p.sure?l.p.m:0),by={};
  for(const l of A)if(l.p.m)by[l.p.k&&l.p.k!=='none'?l.p.k:'Material unklar']=(by[l.p.k&&l.p.k!=='none'?l.p.k:'Material unklar']||0)+l.p.m*l.q;
@@ -223,8 +228,7 @@ function splitDraw(){const R=rates(),L=coins.map(c=>({c,q:qty(c),p:part(c,R)})),
   else{const k=(cls,t,col)=>{const e=el('span',{className:'k',textContent:t});e.style.setProperty('--c',col);return e},m=p.m==null?0:p.m*q,s=p.m==null?0:(p.v-p.m)*q;b.append(bar(m,s,p.m==null?p.v*q:0),
    el('span',{className:'two'},...(p.m==null?[k('',`Nicht aufteilbar ${eur(p.v*q)}`,'#96737a')]:[k('',`Metall ${p.sure?'':'etwa '}${eur(m)} (${pc(m,m+s)} %)`,'#c98500'),k('',`Sammler ${p.sure?'':'etwa '}${eur(s)} (${100-pc(m,m+s)} %)`,'#3987e5')])),el('small',{textContent:p.how+(q>1&&p.m?' je Stück':'')}))}
   b.onclick=()=>openCoin(c);return b});
- const H=histPts(R),hb=H.g+H.s>0?el('div',{className:'hero',id:'hist'}):null;
- $('split').replaceChildren(el('div',{className:'hero'},...o),...(hb?[hb]:[]),el('div',{},el('div',{className:'row',style:'justify-content:space-between;margin-bottom:14px'},el('h2',{textContent:'Je Münze'}),S2),...rows));if(hb)histDraw(hb,H)}
+ $('split').replaceChildren(el('div',{className:'hero'},...o),el('div',{},el('div',{className:'row',style:'justify-content:space-between;margin-bottom:14px'},el('h2',{textContent:'Je Münze'}),S2),...rows))}
 addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
 function jobTile(j){const p=el('span',{className:'pit wait'});j.prev||=j.blobs?.[0]?URL.createObjectURL(j.blobs[0]):j.photos?.[0]?url(j.photos[0]):'';if(j.prev)p.append(el('img',{src:j.prev,alt:''}));
  const d=el('div',{className:'cell'},p,el('b',{textContent:j.err?(j.wrong?'Andere Münze?':'Nicht erkannt'):j.state==='run'?'Wird erkannt …':j.state==='up'?'Wird hochgeladen …':'Wartet auf Erkennung'}));
