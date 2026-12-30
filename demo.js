@@ -149,7 +149,17 @@ const bring = async (file, note) => {
       await tx('photos', 'readwrite', t => {t.objectStore('photos').put(p, id)});
     }
     const coins = data.coins.filter(c => c && typeof c === 'object').map(({id, views, ...c}) => [String(id || crypto.randomUUID()), {...c, thumb: pic(c.thumb), photos: (Array.isArray(c.photos) ? c.photos : []).map(pic), ...Object.fromEntries(['labels', 'front', 'back', 'whole', 'extra'].filter(k => Array.isArray(c[k])).map(k => [k, c[k].map(pic)])), ...(Array.isArray(c.pieces) ? {pieces: c.pieces.map(x => ({...x, f: pic(x?.f), b: pic(x?.b)}))} : {}), sources: web(c.sources), prices: web(c.prices)}]);
-    for (const [id, c] of coins) if (wait.has(id)) c.extra = [...(c.extra || []), ...wait.get(id)];
+    /* Zu welchem Foto eine zweite Seite gehört: Die Fotos heißen nach dem Import neu */
+    const ids = list.map(([id]) => id), again = old => {const id = ids.find(i => String(old).endsWith(i)); return id && pic(id)};
+    for (const [id, c] of coins) {
+      const map = Object.fromEntries(Object.entries(c.extraTo || {}).map(([p, to]) => [pic(p), pic(to)]));
+      if (wait.has(id)) {
+        c.extra = [...(c.extra || []), ...wait.get(id)];
+        const before = Object.assign({}, ...[...store.values()].map(v => v.extraTo || {}));
+        for (const p of wait.get(id)) {const to = before[p] && again(before[p]); if (to) map[p] = to}
+      }
+      if (Object.keys(map).length) c.extraTo = map; else delete c.extraTo;
+    }
     await tx(['coins', 'photos', 'meta'], 'readwrite', t => {
       t.objectStore('coins').clear();
       for (const [k, v] of [...coins, ...kept]) t.objectStore('coins').put(v, k);
@@ -188,7 +198,7 @@ const adopt = async () => {
       }
       gone.push(k);
     } else if (!c.here && c.extra?.length) {
-      for (const p of c.extra) jobs.push({createdAt: Date.now(), one: true, hint: '', side: id, photos: [p], tags: [], err: ''});
+      for (const p of c.extra) jobs.push({createdAt: Date.now(), one: true, hint: '', side: id, ...(c.extraTo?.[p] ? {to: c.extraTo[p]} : {}), photos: [p], tags: [], err: ''});
       change.push([k, {...c, extra: []}]);
     }
   }
