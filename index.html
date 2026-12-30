@@ -262,10 +262,10 @@ const shallow=()=>coins.filter(c=>c.valuedAt&&!c.deep&&own(c)==null).sort((a,b)=
 const twinOf=c=>coins.some(x=>x.id!==c.id&&x.valuedAt&&alike(x,c));
 const dueList=()=>[...pending().filter(c=>!twinOf(c)),...shallow().filter(c=>(mid(c)??0)*qty(c)>=5)];
 const nextAuto=()=>dueList().find(c=>!failed.has(c.id)&&!(c.autoAt>Date.now()-(c.autoErr?216e5:36e4)));
-function auto(){if(busy||!sample||!fresh||!lim?.webSearch||document.hidden||Date.now()<autoWait||[...jobs.values()].some(j=>j.state==='run'))return;const c=nextAuto();if(c)valueAll([c.id],true)}
+function auto(){if(window.__ki||busy||!sample||!fresh||!lim?.webSearch||document.hidden||Date.now()<autoWait||[...jobs.values()].some(j=>j.state==='run'))return;const c=nextAuto();if(c)valueAll([c.id],true)}
 setInterval(auto,3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(auto,1500)});
 function reDraw(){const n=dueList().length;$('re').hidden=reOff||busy||!n||!lim?.webSearch;const t=Date.now()<autoWait?`Die automatische Suche pausiert bis ${new Date(autoWait).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.`:'Die Suche läuft von selbst, solange die Seite offen ist, eine Münze nach der anderen.';
- $('ret').textContent=`${n===1?'Eine Münze wartet':n+' Münzen warten'} auf eine genaue Wertsuche. ${t}`;$('reall').textContent=n===1?'Jetzt suchen':`Alle ${n} jetzt suchen`}
+ $('ret').textContent=`${n===1?'Eine Münze wartet':n+' Münzen warten'} auf eine genaue Wertsuche. ${window.__ki?'Jede Suche kostet API-Guthaben, deshalb startet sie hier nur, wenn du tippst.':t}`;$('reall').textContent=n===1?'Jetzt suchen':`Alle ${n} jetzt suchen`}
 $('reall').onclick=()=>{hold(0);valueAll(dueList().map(c=>c.id))};
 $('rex').onclick=()=>{reOff=true;try{localStorage.setItem('muenz-re2','1')}catch{}reDraw()};
 function jobDraw(txt){reDraw();const p=lim?.webSearch?0:pending().length;if(busy){$('job').hidden=false;if(txt)$('jobt').textContent=txt;$('jobb').textContent='Anhalten';return}
@@ -396,7 +396,7 @@ function square(img,b){const W=img.naturalWidth,H=img.naturalHeight;let v=Array.
  const full=v[2]===1&&v[3]===1,s=Math.min(W,H,full?1/0:Math.max(v[2]*W,v[3]*H)*1.08),cx=(v[0]+v[2]/2)*W,cy=(v[1]+v[3]/2)*H;
  return[Math.min(Math.max(0,cx-s/2),W-s),Math.min(Math.max(0,cy-s/2),H-s),s,s]}
 /* solo: die Fassung ohne Claude auf GitHub Pages. Dort wird ein Foto gleich zu einem Eintrag, bestimmt wird es später bei Claude */
-const solo=!!window.__bild,NEU='Noch nicht bestimmt';
+const solo=!!window.__bild&&!window.__ki,NEU='Noch nicht bestimmt';
 let src='file',touched=false,aiOff=false,isUp;const up=new Promise(ok=>isUp=ok);
 function openNew(){$('nm').textContent='';pre();enter();$('new').showModal()}
 $('add').onclick=openNew;$('nx').onclick=()=>$('new').close();let tagNext=false;const ask=(k,tag=false)=>{src=k;tagNext=tag;$(k).click()};$('pick').onclick=()=>ask('file');$('shoot').onclick=$('snap').onclick=()=>ask('cam');

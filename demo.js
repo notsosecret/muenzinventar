@@ -1,5 +1,10 @@
-/* Ersetzt die Claude-Anbindung. Ohne Import: erfundene Beispielmünzen im Speicher. Mit Import: die eigene Sammlung in der IndexedDB dieses Browsers. Nichts wird verschickt. */
+/* Ersetzt die Claude-Anbindung. Ohne Import: erfundene Beispielmünzen im Speicher. Mit Import: die eigene Sammlung in der IndexedDB dieses Browsers.
+   Nur mit eigenem API-Schlüssel gehen Fotos und Angaben an die Claude API, sonst wird nichts verschickt. */
 {
+let key = '';
+try {key = localStorage.getItem('muenz-schluessel') || ''} catch {}
+window.__ki = !!key;
+const ki = () => import(new URL(window.__kijs, document.baseURI));
 const METAL = {
   gold: ['#fff3bf', '#e2b13c', '#8a5a0c'],
   silber: ['#ffffff', '#b9bfc6', '#5d646c'],
@@ -77,6 +82,14 @@ window.__bereit = async id => {
   try {const p = await tx('photos', 'readonly', t => t.objectStore('photos').get(id)); if (p && !pics.has(id)) show(id, p)} catch {}
 };
 
+/* Die Seite holt Fotos mit fetch. Noch nicht geladene liegen nur im Speicher und werden hier nachgereicht */
+const net = window.fetch.bind(window);
+if (key) window.fetch = async (u, ...a) => {
+  if (typeof u !== 'string' || /^[a-z]+:/i.test(u)) return net(u, ...a);
+  await window.__bereit(u);
+  return pics.has(u) ? net(pics.get(u), ...a) : net(u, ...a);
+};
+
 /* ZIP ohne Kompression lesen, Foto für Foto, damit auch große Dateien auf dem Handy gehen */
 const unzip = async file => {
   const view = async (a, b) => new DataView(await file.slice(a, b).arrayBuffer());
@@ -129,7 +142,7 @@ const bring = async (file, note) => {
       const open = (v.extra || []).filter(p => !data.coins.some(c => c?.got?.includes(p) || c?.extra?.includes(p))), to = data.coins.find(c => c && (c.id === k.slice(6) || c.from?.includes?.(k.slice(6))));
       if (open.length && to && !v.here) wait.set(to.id, [...(wait.get(to.id) || []), ...open]);
     }
-    const held = new Set([...wait.values()].flat());
+    const held = new Set([...wait.values(), ...[...store].filter(([k]) => k.startsWith('scans/')).map(([, v]) => v.photos || [])].flat());
     for (const id of kept.flatMap(([, v]) => [v.thumb, ...(v.photos || []), ...(v.labels || []), ...(v.extra || []), ...Object.values(v.views || {})]).filter(Boolean)) held.add(id);
     if (!mine) for (const id of held) {
       const b = await (await fetch(pics.get(id))).blob(), p = {bytes: await b.arrayBuffer(), type: b.type};
@@ -152,24 +165,78 @@ const bring = async (file, note) => {
   }
 };
 
+/* Ohne Zugang erfasste Münzen und Fotos werden zu Aufträgen für Claude, sobald es einen Schlüssel gibt */
+const adopt = async () => {
+  const jobs = [], gone = [], change = [], sheaf = new Map();
+  for (const [k, c] of store) {
+    if (!k.startsWith('coins/')) continue;
+    const id = k.slice(6);
+    if (c.here && c.title === 'Noch nicht bestimmt' && c.photos?.length) {
+      const hint = [c.note, ...[['country', 'Land'], ['denomination', 'Nennwert'], ['year', 'Jahr'], ['mint', 'Prägestätte'], ['metal', 'Metall'], ['grade', 'Erhaltung']].filter(([f]) => c[f]).map(([f, l]) => `${l}: ${c[f]}`), c.quantity > 1 ? 'Stückzahl: ' + c.quantity : ''].filter(Boolean).join('\n').slice(0, 2000);
+      const labels = c.labels || [], photos = [...c.photos, ...labels], tags = labels.map((_, i) => c.photos.length + i);
+      const pack = c.batch && !c.many && c.photos.length === 1 && hint === (c.note || '') ? c.batch + hint : '', o = sheaf.get(pack);
+      if (pack && o && o.photos.length + photos.length <= 40) {
+        o.pairs = true;
+        o.src ||= o.photos.map(() => o.first);
+        o.tags.push(...tags.map(t => t + o.photos.length));
+        o.src.push(...photos.map(() => id));
+        o.photos.push(...photos);
+      } else {
+        const j = {first: id, createdAt: c.createdAt || Date.now(), one: !c.many, hint, photos, tags, err: ''};
+        jobs.push(j);
+        if (pack) sheaf.set(pack, j);
+      }
+      gone.push(k);
+    } else if (!c.here && c.extra?.length) {
+      for (const p of c.extra) jobs.push({createdAt: Date.now(), one: true, hint: '', side: id, photos: [p], tags: [], err: ''});
+      change.push([k, {...c, extra: []}]);
+    }
+  }
+  if (!jobs.length) return;
+  const list = jobs.map(({first, tags, ...j}) => ['scans/' + (first && !j.pairs ? first : crypto.randomUUID()), {...j, ...(tags.length ? {tags} : {})}]);
+  await tx(['coins', 'meta'], 'readwrite', t => {
+    const s = t.objectStore('coins'), m = t.objectStore('meta');
+    for (const k of gone) s.delete(k.slice(6));
+    for (const [k, v] of change) s.put(v, k.slice(6));
+    for (const [k, v] of list) m.put(v, k);
+  });
+  for (const k of gone) store.delete(k);
+  for (const [k, v] of [...change, ...list]) store.set(k, v);
+};
+
 const ready = (async () => {
   try {mine = await tx('meta', 'readonly', t => t.objectStore('meta').get('import')) || null} catch {}
   if (mine) try {
     for (const [id, c] of await all('coins')) store.set('coins/' + id, c);
-    for (const c of store.values()) await window.__bereit(c.thumb);
+    for (const [k, v] of await all('meta')) if (String(k).startsWith('scans/')) store.set(k, v);
+    if (key) await adopt();
+    for (const [k, c] of store) await window.__bereit(k.startsWith('scans/') ? c.photos?.[0] : c.thumb);
   } catch (e) {broke = e} else for (const [k, v] of D) store.set(k, v);
 })();
 
 const snap = c => {const docs = [...store].filter(([k]) => k.startsWith(c + '/')).map(([k, v]) => ({id: k.split('/')[1], data: () => ({...v})})); return {docs, empty: !docs.length, metadata: {fromCache: false}}};
 const fire = () => subs.forEach(([c, f]) => f(snap(c)));
-const keep = (k, v) => mine && k.startsWith('coins/') ? tx('coins', 'readwrite', t => {const s = t.objectStore('coins'); v ? s.put(v, k.slice(6)) : s.delete(k.slice(6))}) : null;
+const keep = (k, v) => {
+  if (!mine) return null;
+  const coin = k.startsWith('coins/'), name = coin ? 'coins' : 'meta', id = coin ? k.slice(6) : k;
+  return tx(name, 'readwrite', t => {const s = t.objectStore(name); v ? s.put(v, id) : s.delete(id)});
+};
+/* Ein Auftrag läuft nur in einem Fenster. Die Sperre endet mit dem Schließen der Seite */
+const locks = new Set();
+const lock = async k => {
+  if (locks.has(k)) return true;
+  if (!await tx('meta', 'readonly', t => t.objectStore('meta').get(k))) {store.delete(k); return false}
+  const got = !navigator.locks || await new Promise(ok => navigator.locks.request('muenz-' + k, {ifAvailable: true}, l => {ok(!!l); return l ? new Promise(() => {}) : null}).catch(() => ok(true)));
+  if (got) locks.add(k);
+  return got;
+};
 const db = {
   collection: c => ({onSnapshot(f) {subs.push([c, f]); setTimeout(() => f(snap(c)))}}),
   doc: k => ({
     set: async d => {const v = k.startsWith('coins/') && !store.has(k) ? {...d, here: true} : {...d}; await keep(k, v); store.set(k, v); fire()},
     update: async d => {const v = {...store.get(k), ...d}; await keep(k, v); store.set(k, v); fire()},
     delete: async () => {await keep(k, null); store.delete(k); fire()},
-    acquire: async () => ({acquired: false}),
+    acquire: async () => ({acquired: key ? await lock(k) : false}),
   }),
 };
 const assets = {
@@ -188,7 +255,15 @@ const downloads = {save: async ({filename, data}) => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }};
-window.claude = {use: async n => {await ready; return ({db, assets, downloads})[n] ?? null}};
+/* Geschätzte Kosten seit dem Einrichten, nur zur Anzeige */
+const cost = add => {
+  let c = 0;
+  try {c = +localStorage.getItem('muenz-kosten') || 0; if (add) localStorage.setItem('muenz-kosten', c += add)} catch {}
+  return c;
+};
+let ai = null;
+const sample = async () => {if (!key || !mine) return null; ai ||= (await ki()).connect(key, x => {cost(x); window.__kosten?.()}); return ai};
+window.claude = {use: async n => {await ready; return n === 'sample' ? sample() : ({db, assets, downloads})[n] ?? null}};
 
 /* Kasten oben auf der Seite: Import, Hinweis zum Speicherort, Entfernen. Der Import geht sofort, auch wenn die Sammlung noch lädt oder nicht lesbar ist */
 addEventListener('DOMContentLoaded', async () => {
@@ -199,7 +274,17 @@ addEventListener('DOMContentLoaded', async () => {
     NotReadableError: 'Die Datei konnte nicht gelesen werden. Liegt sie in iCloud, öffne erst die App „Dateien“ und lade sie dort herunter.',
     NotFoundError: 'Die Datei wurde nicht gefunden. Liegt sie in iCloud, öffne erst die App „Dateien“ und lade sie dort herunter.',
   })[e?.name] || `Der Import hat nicht geklappt. Fehler: ${[e?.name, e?.message].filter(Boolean).join(', ') || 'unbekannt'}.`;
-  const pick = () => $('imfile').click(), busy = on => {for (const i of ['impick', 'imdel', 'imtop']) $(i).disabled = on; if (!on) $('imtop').textContent = 'Importieren'};
+  let warned = false;
+  /* Mit Claude-Zugang wächst die Sammlung hier weiter: vor dem Ersetzen einmal nachfragen */
+  const pick = () => {
+    if (key && !warned && [...store.keys()].some(k => k.startsWith('coins/'))) {
+      warned = true;
+      look();
+      return say('Der Import ersetzt die Sammlung auf dieser Seite, auch Werte und Änderungen von hier. Nur hier neu erfasste Münzen bleiben. Sichere sie vorher mit „Mit Bildern exportieren“. Zum Importieren noch einmal tippen.');
+    }
+    $('imfile').click();
+  };
+  const busy = on => {for (const i of ['impick', 'imdel', 'imtop']) $(i).disabled = on; if (!on) $('imtop').textContent = 'Importieren'};
   const look = () => {$('imbox').hidden = false; $('imbox').scrollIntoView({block: 'nearest'})};
   $('impick').onclick = $('imtop').onclick = pick;
   $('imfile').onchange = async e => {
@@ -221,21 +306,59 @@ addEventListener('DOMContentLoaded', async () => {
     }
   };
   await ready;
+  /* Claude-Zugang: eigener API-Schlüssel, bleibt in diesem Browser */
+  const access = document.createElement('button'), usd = () => cost().toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const kiDraw = () => {
+    $('kitext').textContent = key ? `Claude ist eingerichtet: Neue Fotos werden hier bestimmt und bewertet. Dafür gehen Fotos und Angaben der Münzen an Anthropic. Kosten bisher geschätzt ${usd()} US-Dollar, genau stehen sie in der Claude Console.` : 'Mit einem eigenen API-Schlüssel bestimmt und bewertet Claude deine Münzen direkt auf dieser Seite, ohne Datei. Das wird nach Verbrauch abgerechnet und ist nicht im Claude-Abo enthalten. Der Schlüssel bleibt in diesem Browser und geht nur an Anthropic, zusammen mit Fotos und Angaben der Münzen.';
+    $('kineu').hidden = $('kigo').hidden = !!key;
+    $('kidel').hidden = !key;
+  };
+  window.__kosten = kiDraw;
+  kiDraw();
+  access.type = 'button';
+  access.id = 'kishow';
+  access.textContent = key ? 'Claude-Zugang und Kosten' : 'Claude-Zugang einrichten';
+  access.onclick = () => {$('kibox').hidden = false; $('kibox').scrollIntoView({block: 'center'})};
+  document.querySelector('footer').append(access);
+  let kiShut = false;
+  try {kiShut = localStorage.getItem('muenz-box-ki') === '1'} catch {}
+  $('kibox').hidden = !!key || !mine || kiShut;
+  $('kix').onclick = () => {$('kibox').hidden = true; try {localStorage.setItem('muenz-box-ki', '1')} catch {}};
+  $('kibox').onsubmit = async e => {
+    e.preventDefault();
+    const k = $('kikey').value.trim(), tell = t => {$('kimsg').textContent = t};
+    if (!/^sk-ant-[\w-]{20,}$/.test(k)) return tell('Das ist kein vollständiger API-Schlüssel. Er beginnt mit „sk-ant-“.');
+    $('kigo').disabled = true;
+    tell('Schlüssel wird geprüft …');
+    try {
+      const bad = await (await ki()).check(k);
+      if (bad) throw bad;
+      if (!mine) await tx('meta', 'readwrite', t => {t.objectStore('meta').put({at: Date.now(), own: true}, 'import')});
+      localStorage.setItem('muenz-schluessel', k);
+      navigator.storage?.persist?.().catch(() => {});
+      location.reload();
+    } catch (x) {
+      $('kigo').disabled = false;
+      tell(x?.code === 'not_granted' ? 'Anthropic nimmt diesen Schlüssel nicht an. Kopiere ihn noch einmal vollständig.' : x?.code ? 'Der Schlüssel konnte gerade nicht geprüft werden. Prüfe deine Verbindung und versuch es noch einmal.' : 'Der Schlüssel konnte in diesem Browser nicht gespeichert werden. Im privaten Modus geht das nicht.');
+    }
+  };
+  $('kidel').onclick = () => {try {localStorage.removeItem('muenz-schluessel')} catch {} location.reload()};
+  if (key) $('kinote').textContent = 'Du kannst auch viele Fotos auf einmal wählen. Bestimmung und Wertsuche gehen über deinen Claude-Zugang und kosten Guthaben.';
   if (mine) {
-    $('imtext').textContent = `Deine importierte Sammlung${mine.exportedAt ? `, Stand ${day(mine.exportedAt)}` : ''}. Sie liegt nur in diesem Browser auf diesem Gerät und wird nirgends hochgeladen. Behalte die Exportdatei: Safari kann Daten löschen, wenn du die Seite länger als sieben Tage nicht öffnest. Neue Münzen kannst du hier fotografieren. Bestimmen und bewerten kann sie nur Claude.`;
+    $('imtext').textContent = `${mine.own ? 'Deine Sammlung' : `Deine importierte Sammlung${mine.exportedAt ? `, Stand ${day(mine.exportedAt)}` : ''}`}. Sie liegt nur in diesem Browser auf diesem Gerät. Sichere sie ab und zu mit „Mit Bildern exportieren“: Safari kann Daten löschen, wenn du die Seite länger als sieben Tage nicht öffnest.${key ? '' : ' Neue Münzen kannst du hier fotografieren. Bestimmen und bewerten kann sie nur Claude.'}`;
     $('impick').textContent = 'Neue Datei importieren';
     $('imdel').hidden = false;
   }
   /* Geschlossen bleibt geschlossen, auch nach dem Neuladen. Der Knopf unten auf der Seite öffnet den Kasten wieder */
-  const key = mine ? 'muenz-box-eigene' : 'muenz-box-demo', show = document.createElement('button');
-  const shut = on => {$('imbox').hidden = on; show.hidden = !on; try {on ? localStorage.setItem(key, '1') : localStorage.removeItem(key)} catch {}};
+  const boxKey = mine ? 'muenz-box-eigene' : 'muenz-box-demo', show = document.createElement('button');
+  const shut = on => {$('imbox').hidden = on; show.hidden = !on; try {on ? localStorage.setItem(boxKey, '1') : localStorage.removeItem(boxKey)} catch {}};
   show.type = 'button';
   show.id = 'imshow';
   show.textContent = mine ? 'Import und Speicherort' : 'Eigene Sammlung importieren';
   show.onclick = () => {shut(false); $('imbox').scrollIntoView({block: 'center'}); $('impick').focus({preventScroll: true})};
   document.querySelector('footer').append(show);
   let closed = false, news = '';
-  try {closed = localStorage.getItem(key) === '1'; news = sessionStorage.getItem('muenz-import') || ''; sessionStorage.removeItem('muenz-import')} catch {}
+  try {closed = localStorage.getItem(boxKey) === '1'; news = sessionStorage.getItem('muenz-import') || ''; sessionStorage.removeItem('muenz-import')} catch {}
   if (!$('imtop').disabled) {
     shut(closed);
     if (broke) {look(); say(`Die gespeicherte Sammlung konnte nicht gelesen werden (${broke.name || 'Fehler'}). Lade die Seite neu oder importiere deine Exportdatei noch einmal.`)}

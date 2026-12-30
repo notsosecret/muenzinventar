@@ -17,8 +17,8 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 - Flags coins that could be a much more valuable variant, says which feature to check and links the source; the value only changes once the feature is confirmed
 - Splits the total into metal value and collector value
 - CSV export, and a ZIP export with all photos
-- The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded
-- New coins can be photographed on the GitHub Pages version too. They stay in that browser until a small ZIP brings them to the Claude artifact, which identifies and values them
+- The GitHub Pages version imports that ZIP and keeps it only in the browser (IndexedDB), nothing is uploaded unless you add an API key
+- New coins can be photographed on the GitHub Pages version too. With your own Anthropic API key, Claude identifies and values them right there. Without a key they stay in that browser until a small ZIP brings them to the Claude artifact
 
 ## Files
 
@@ -26,15 +26,17 @@ Demo with invented sample coins: https://notsosecret.github.io/muenzinventar/
 |---|---|
 | `index.html` | The app, a single file that runs as a Claude artifact |
 | `demo.js` | Stand-in for the Claude connection: invented sample coins, or an imported collection from this browser |
+| `ki.js` | Calls the Claude API from the browser with the owner's own key (Anthropic SDK, model `claude-opus-5-6`, web search) |
 | `build.mjs` | Builds the standalone demo into `demo/` |
 
 ## Run the demo
 
 ```
+npm install
 node build.mjs
 ```
 
-Then serve `demo/` with any static server. Photo recognition and price search are switched off there, because they need Claude.
+Then serve `demo/` with any static server. Photo recognition and price search are off until an API key is entered under "Claude-Zugang". The key is kept in that browser's local storage and sent only to `api.anthropic.com`; the page's content security policy blocks other hosts. Usage is billed to the key's owner, so use a separate key with a spend limit.
 
 The `gh-pages` branch holds the built demo that GitHub Pages serves. To update it, build and copy the contents of `demo/` there.
 
